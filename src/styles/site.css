@@ -131,6 +131,10 @@ html.at-top .rail { opacity: 0; pointer-events: none; }
 /* Pinned scenes: tall section, sticky stage (see patterns/pin.js). */
 [data-pin] { height: calc(100svh * (1 + var(--len, 0))); }
 [data-pin] > .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+/* Reduced motion: every scene is one screen and one still (set in <head>, before any layout). */
+html.rm [data-pin] { height: 100svh !important; }
+html.rm .sw > .pin { position: static; height: auto; }
+html.rm .sw { height: auto !important; }
 .stage-100 { position: relative; height: 100svh; overflow: hidden; }
 .kicker { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
 .h-xl { font-size: clamp(44px, 8vw, 132px); line-height: .9; letter-spacing: -.05em; font-weight: 700; margin: 0; }

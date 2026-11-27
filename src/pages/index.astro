@@ -44,6 +44,7 @@ const layers = [
   <meta name="theme-color" content="#f3f1ea" />
   <link rel="icon" href={`${B}favicon.svg`} type="image/svg+xml" />
   <link rel="preload" as="image" href={m("ink/d/f001.webp")} />
+  <script is:inline>if (matchMedia("(prefers-reduced-motion: reduce)").matches && !location.search.includes("motion")) document.documentElement.classList.add("rm");</script>
 </head>
 <body>
   <header class="top">
@@ -363,6 +364,7 @@ const layers = [
     .hero__beat { position: absolute; z-index: 3; left: var(--gutter); top: 30vh; margin: 0; font-size: clamp(30px, 4.4vw, 70px); line-height: 1; letter-spacing: -.045em; font-weight: 650; visibility: hidden; }
     .hero__beat > span { background: color-mix(in srgb, #f7f7f4 88%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .14em; line-height: 1.12; }
     .hero__spec { right: auto; left: var(--gutter); }
+    html.rm .hero__spec { left: auto; right: var(--gutter); }
     .hero__beat--r { left: auto; right: var(--gutter); top: auto; bottom: 26vh; text-align: right; }
     .hero__meter { position: absolute; z-index: 3; left: var(--gutter); top: 64px; display: flex; gap: 12px; align-items: center; color: color-mix(in srgb, var(--ink) 70%, transparent); }
     .hero__meter i { width: 120px; height: 2px; background: color-mix(in srgb, var(--ink) 15%, transparent); position: relative; }
