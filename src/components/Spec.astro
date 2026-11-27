@@ -3,7 +3,7 @@
 interface Props { n: string; name: string; use: string; weight: string; file: string; seen?: string; tone?: "light" | "dark" }
 const { n, name, use, weight, file, seen, tone = "light" } = Astro.props;
 ---
-<aside class={`spec spec--${tone}`} data-reveal>
+<aside class={`spec spec--${tone}`}>
   <div class="spec__n">{n}</div>
   <h2 class="spec__name"><mark data-mark>{name}</mark></h2>
   <dl>
@@ -12,4 +12,5 @@ const { n, name, use, weight, file, seen, tone = "light" } = Astro.props;
     <div><dt>Code</dt><dd><code>{file}</code></dd></div>
     {seen && <div><dt>Seen on</dt><dd>{seen}</dd></div>}
   </dl>
+  <button class="spec__more" type="button" aria-expanded="false">Full spec +</button>
 </aside>

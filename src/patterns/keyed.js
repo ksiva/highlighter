@@ -14,7 +14,7 @@ export function keyed(root, { reduce }) {
   let p = 0;
   const paint = () => seq.drawTo(canvas, Math.min(1, p / 0.78), { fit: "contain" });
   seq.onProgress(paint);
-  seq.startNear(root);
+  seq.start();   // eager: a jump straight here must never show an empty canvas
   addEventListener("resize", paint);
   if (reduce) { p = 0.4; paint(); return; }
 

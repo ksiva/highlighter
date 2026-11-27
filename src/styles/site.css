@@ -45,7 +45,7 @@ a { color: inherit; }
 
 /* ---------- the marker: a hand-swiped highlight behind words ---------- */
 mark, .mark {
-  color: inherit; background: none; position: relative; z-index: 0; white-space: nowrap;
+  color: var(--ink); background: none; position: relative; z-index: 0; white-space: nowrap;
 }
 mark::before, .mark::before {
   content: ""; position: absolute; z-index: -1; left: -.12em; right: -.12em; top: .12em; bottom: .02em;
@@ -54,43 +54,53 @@ mark::before, .mark::before {
   transition: transform .9s var(--ease-out);
 }
 mark.is-pink::before { background: var(--hl-2); }
-html.js mark[data-mark]:not(.is-on) { --swipe: 0; }
+html.js mark[data-mark] { transition: color .6s var(--ease-out); }
+html.js mark[data-mark]:not(.is-on) { --swipe: 0; color: inherit; }
 
 /* ---------- header with the mode switches (pattern 16 lives here) ---------- */
 .top {
   position: fixed; inset: 0 0 auto; z-index: 600; display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 14px var(--gutter); pointer-events: none; mix-blend-mode: difference; color: #fff;
+  gap: 12px; padding: 12px var(--gutter); pointer-events: none; color: var(--fg);
 }
+/* pills, not blend modes: readable over any scene */
+.brand, .modes, .rail {
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid var(--line); border-radius: 99px;
+}
+.brand { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
 .top > * { pointer-events: auto; }
 .brand { font-weight: 700; letter-spacing: -.02em; text-decoration: none; font-size: 18px; }
-.brand b { display: inline-block; width: .55em; height: .55em; margin-right: .35em; background: #fff; border-radius: 2px; transform: rotate(-8deg); }
-.modes { display: flex; gap: 4px; padding: 3px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; }
+.brand b { display: inline-block; width: .55em; height: .55em; margin-right: .45em; background: var(--hl); box-shadow: 0 0 0 1.5px var(--ink); border-radius: 2px; transform: rotate(-8deg); }
+.modes { display: flex; gap: 2px; padding: 3px; }
 .modes button {
-  all: unset; cursor: pointer; padding: 7px 11px; border-radius: 99px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  border: 0; background: none; color: inherit; cursor: pointer; min-height: 38px; min-width: 44px; padding: 0 12px; border-radius: 99px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
   transition: background .2s var(--ease-out), color .2s, transform .12s var(--ease-out);
 }
 .modes button:active { transform: scale(.97); }
-.modes button[aria-pressed="true"] { background: #fff; color: #000; }
+.modes button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
 /* Text mode: media gives way to its description, like a print proof. */
 html.mode-text canvas, html.mode-text video, html.mode-text img, html.mode-text .media-only { visibility: hidden; }
 html.mode-text [data-alt]::after {
   content: attr(data-alt); position: absolute; inset: 0; display: grid; place-items: center; padding: 10%; text-align: center;
   font: 500 13px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg);
-  background: repeating-linear-gradient(45deg, transparent 0 10px, var(--line) 10px 11px); z-index: 5;
+  background: repeating-linear-gradient(45deg, transparent 0 10px, var(--line) 10px 11px), var(--bg); z-index: 5;
 }
 
 /* ---------- index rail ---------- */
 .rail {
-  position: fixed; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 500; display: grid; gap: 6px; justify-items: end;
-  mix-blend-mode: difference; color: #fff; transition: opacity .5s;
+  position: fixed; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 500; display: grid; gap: 2px; justify-items: end;
+  padding: 10px 12px; border-radius: 16px; color: var(--fg); transition: opacity .5s;
 }
 .rail a { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; text-decoration: none; font: 500 10px/1 var(--mono); letter-spacing: .1em; opacity: .45; transition: opacity .3s; }
 .rail a i { width: 14px; height: 1.5px; background: currentColor; transition: width .4s var(--ease-out); }
 .rail a span { opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s var(--ease-out); white-space: nowrap; }
 .rail a.is-active { opacity: 1; }
 .rail a.is-active i { width: 28px; }
-.rail:hover a span, .rail a.is-active span { opacity: 1; transform: none; }
+.rail a span { display: none; }
+.rail:hover a span, .rail:focus-within a span { display: inline; opacity: 1; transform: none; }
+.rail a.is-active { color: var(--fg); }
+.rail a.is-active i { background: var(--hl-2); height: 3px; }
 html.at-top .rail { opacity: 0; pointer-events: none; }
 @media (max-width: 900px) { .rail { display: none; } }
 
@@ -112,6 +122,8 @@ html.at-top .rail { opacity: 0; pointer-events: none; }
 .spec dt { font: 500 10px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--fg) 55%, transparent); }
 .spec dd { margin: 0; }
 .spec code { font: 400 12px/1.4 var(--mono); }
+.spec__more { display: none; margin-top: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: none; color: inherit; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--hl); outline-offset: 3px; box-shadow: 0 0 0 5px var(--ink); }
 
 /* ---------- section shells ---------- */
 .pat { position: relative; }
@@ -126,6 +138,9 @@ html.at-top .rail { opacity: 0; pointer-events: none; }
   .pat__spec .spec__name { font-size: 20px; margin: 4px 0 8px; }
   .pat__spec .spec dl div:not(:first-child) { display: none; }
   .pat__spec .spec.is-open dl div { display: grid; }
+  .spec__more { display: inline-flex; align-items: center; }
+  .reel__list button { min-height: 44px; }
+  .mi button { min-height: 44px; }
   .pat__spec--inline { margin: 28px 0 0; }
 }
 /* Pinned scenes: tall section, sticky stage (see patterns/pin.js). */

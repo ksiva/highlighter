@@ -11,12 +11,13 @@ export function scrollFilm(root, { reduce }) {
   const meter = root.querySelector("[data-meter]");
   const frameNo = root.querySelector("[data-frame]");
   let p = 0;
-  const paint = () => { const i = seq.drawTo(canvas, p); if (frameNo) frameNo.textContent = String(i + 1).padStart(3, "0"); };
+  const P0 = +(root.dataset.start || 0);           // the first frames are empty water: open a beat in
+  const paint = () => { const i = seq.drawTo(canvas, P0 + p * (1 - P0)); if (frameNo) frameNo.textContent = String(i + 1).padStart(3, "0"); };
   seq.onProgress((_, f) => { if (meter) meter.style.setProperty("--f", f); paint(); });
   seq.start();
   addEventListener("resize", paint);
 
-  if (reduce) { p = 0.06; paint(); return; }   // reduced motion: one well-chosen still (the clean opening), no pin
+  if (reduce) { p = 0.02; paint(); return; }   // reduced motion: one well-chosen still (the clean opening), no pin
 
   const len = +(root.dataset.len || 3);
   const beats = [...root.querySelectorAll("[data-at]")].map((el) => {

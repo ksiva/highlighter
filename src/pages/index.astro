@@ -61,7 +61,7 @@ const layers = [
 
   <main>
     <!-- 01 · SCROLL FILM (hero) -->
-    <section id="p01" data-pin style="--len:3.2" class="pat pinned hero" data-scrollfilm data-base="media/ink" data-count="248" data-len="3.2">
+    <section id="p01" data-pin style="--len:3.2" class="pat pinned hero" data-scrollfilm data-base="media/ink" data-count="248" data-len="3.2" data-start="0.09">
       <div class="pin">
         <div class="hero__film" data-alt="Yellow and black ink bloom into clear water as you scroll"><canvas aria-hidden="true"></canvas></div>
         <div class="hero__copy" data-at="0,0.3">
@@ -169,6 +169,17 @@ const layers = [
         <svg class="path__svg" viewBox="0 0 1000 560" role="img" aria-label="A route along the Amalfi coast from Positano to Ravello">
           <path class="sea" d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310 L1000 560 L0 560 Z" />
           <path class="coast" d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310" />
+          <g class="contours" aria-hidden="true">
+            {[1, 2, 3, 4, 5, 6].map((k) => <path d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310" transform={`translate(${k * 6} ${-k * 34}) scale(1 ${1 - k * 0.04})`} />)}
+            {[1, 2, 3].map((k) => <path class="bathy" d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310" transform={`translate(${-k * 8} ${k * 46})`} />)}
+          </g>
+          <g class="compass" transform="translate(940 70)" aria-hidden="true">
+            <circle r="26" /><path d="M0 -22 L6 0 L0 22 L-6 0 Z" /><path class="n" d="M0 -22 L6 0 L-6 0 Z" /><text y="-32">N</text>
+          </g>
+          <g class="scale" transform="translate(40 520)" aria-hidden="true">
+            <path d="M0 0 H120 M0 -5 V5 M60 -4 V4 M120 -5 V5" /><text x="0" y="-12">0</text><text x="120" y="-12">5 km</text>
+          </g>
+          <text class="sea-label" x="470" y="470" aria-hidden="true">Tyrrhenian Sea</text>
           <path class="route" d="M70 300 C140 250 200 300 260 300 S360 260 420 280 S520 300 590 290 S660 250 700 270 S760 300 790 250 S820 170 880 150" />
           <g class="stop" data-at="0" transform="translate(70 300)"><circle r="7" /><text y="-16">Positano</text></g>
           <g class="stop" data-at="0.27" transform="translate(300 292)"><circle r="7" /><text y="-16">Praiano</text></g>
@@ -337,7 +348,10 @@ const layers = [
     later("[data-footer3d]", async () => (await import("../patterns/footer3d.js")).footer3d);
     rail();
     // phones: tap a spec card to see all of it
-    document.querySelectorAll(".spec").forEach((c) => c.addEventListener("click", () => c.classList.toggle("is-open")));
+    document.querySelectorAll<HTMLElement>(".spec").forEach((c) => {
+      const b = c.querySelector<HTMLButtonElement>(".spec__more")!;
+      b.addEventListener("click", () => { const o = c.classList.toggle("is-open"); b.setAttribute("aria-expanded", String(o)); b.textContent = o ? "Less −" : "Full spec +"; });
+    });
     // Recalculate every trigger once everything exists (pins add space below them), again when fonts and images
     // settle, and tell the smooth scroller about the final height.
     const refresh = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); lenis?.resize(); };
@@ -360,6 +374,7 @@ const layers = [
     .hero__copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(120px, 18vh, 200px); z-index: 3; }
     .hero__word { margin: 10px 0 14px; font-size: clamp(64px, 15.5vw, 280px); line-height: .78; letter-spacing: -.065em; font-weight: 800; font-variation-settings: "wdth" 88; }
     .hero__word span { font-weight: 300; font-style: normal; letter-spacing: -.07em; }
+    .hero__copy .mono { display: inline-block; padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, #f7f7f4 80%, transparent); }
     .hero__sub { max-width: 34ch; font-size: clamp(17px, 1.5vw, 22px); margin: 0; }
     .hero__beat { position: absolute; z-index: 3; left: var(--gutter); top: 30vh; margin: 0; font-size: clamp(30px, 4.4vw, 70px); line-height: 1; letter-spacing: -.045em; font-weight: 650; visibility: hidden; }
     .hero__beat > span { background: color-mix(in srgb, #f7f7f4 88%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .14em; line-height: 1.12; }
@@ -380,7 +395,7 @@ const layers = [
     .reel__list { position: absolute; left: 0; bottom: clamp(28px, 8vh, 80px); z-index: 3; }
     .reel__now { margin: 0 0 14px; opacity: .75; }
     .reel__list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-    .reel__list button { all: unset; cursor: pointer; position: relative; display: flex; align-items: baseline; gap: 14px; font-size: clamp(36px, 6vw, 96px); line-height: 1; letter-spacing: -.05em; font-weight: 650; color: rgba(243,241,234,.32); transition: color .5s var(--ease-out); }
+    .reel__list button { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; position: relative; display: flex; align-items: baseline; gap: 14px; font-size: clamp(36px, 6vw, 96px); line-height: 1; letter-spacing: -.05em; font-weight: 650; color: rgba(243,241,234,.32); transition: color .5s var(--ease-out); }
     .reel__list button .mono { font-size: 11px; letter-spacing: .14em; }
     .reel__list button[aria-pressed="true"] { color: #f3f1ea; }
     .reel__list button i { position: absolute; left: 34px; right: 0; bottom: -2px; height: 2px; background: var(--hl); transform: scaleX(0); transform-origin: left; }
@@ -400,7 +415,7 @@ const layers = [
     .keyed > .pin { background: var(--bg); }
     .keyed__back { position: absolute; left: 50%; top: 50%; translate: -50% -52%; font-size: clamp(150px, 34vw, 620px); line-height: .8; font-weight: 800; letter-spacing: -.07em; color: var(--fg); white-space: nowrap; font-variation-settings: "wdth" 80; }
     .keyed__subject, .keyed__subject canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .keyed__front { position: absolute; z-index: 3; right: var(--gutter); bottom: 12vh; margin: 0; max-width: 24ch; text-align: right; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; font-weight: 500; }
+    .keyed__front { position: absolute; z-index: 3; right: var(--gutter); bottom: 12vh; margin: 0; max-width: 26ch; text-align: right; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(8px); font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; font-weight: 500; }
     .keyed__disc { position: absolute; inset: 0; z-index: 10; background: var(--hl); clip-path: circle(0% at 50% 58%); display: grid; place-items: center; }
     .keyed__through { font-size: clamp(30px, 4.4vw, 70px); line-height: 1; letter-spacing: -.045em; font-weight: 650; text-align: center; color: var(--ink); opacity: 0; transition: opacity .4s; }
     .keyed.is-through .keyed__through { opacity: 1; }
@@ -411,8 +426,8 @@ const layers = [
     .field__gl, .field__gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
     .field__ui { position: absolute; z-index: 3; left: 50%; top: 72px; translate: -50% 0; display: grid; justify-items: center; gap: 10px; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
     .field__ui p { margin: 0; }
-    .field__tod { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.18); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.3); }
-    .field__tod button { all: unset; cursor: pointer; padding: 9px 15px; border-radius: 99px; font: 500 12px/1 var(--display); color: #fff; transition: background .25s var(--ease-out), color .25s, transform .12s var(--ease-out); }
+    .field__tod { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(14,14,12,.45); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.3); }
+    .field__tod button { border: 0; background: none; cursor: pointer; min-height: 44px; padding: 9px 15px; border-radius: 99px; font: 500 12px/1 var(--display); color: #fff; transition: background .25s var(--ease-out), color .25s, transform .12s var(--ease-out); }
     .field__tod button:active { transform: scale(.97); }
     .field__tod button[aria-pressed="true"] { background: #fff; color: #111; }
     .field.no-gl { background: url(/highlighter/media/reel/horses.jpg) center / cover; }
@@ -452,7 +467,15 @@ const layers = [
     html.mode-dark .path > .pin { background: #081a20; color: #d9eef2; }
     .path__svg { width: 100%; height: 100%; max-height: 72svh; align-self: center; }
     .path .sea { fill: color-mix(in srgb, #0f6f8a 16%, transparent); }
-    .path .coast { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .4; stroke-dasharray: 2 5; }
+    .path .coast { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .55; }
+    .path .contours path { fill: none; stroke: currentColor; stroke-width: .8; opacity: .14; }
+    .path .contours .bathy { stroke: #0f6f8a; opacity: .22; stroke-dasharray: 1 6; stroke-linecap: round; }
+    .path .compass circle { fill: none; stroke: currentColor; opacity: .35; }
+    .path .compass path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+    .path .compass .n { fill: currentColor; }
+    .path .compass text, .path .scale text { font: 500 11px var(--mono); fill: currentColor; text-anchor: middle; letter-spacing: .1em; }
+    .path .scale path { stroke: currentColor; stroke-width: 1.4; fill: none; }
+    .path .sea-label { font: italic 300 22px var(--display); fill: #0f6f8a; opacity: .55; letter-spacing: .3em; text-anchor: middle; text-transform: uppercase; }
     .path .route { fill: none; stroke: #e2481f; stroke-width: 4; stroke-linecap: round; }
     .path .stop circle { fill: var(--bg); stroke: currentColor; stroke-width: 2; transition: fill .4s, r .4s; }
     .path .stop text { font: 600 18px var(--display); fill: currentColor; text-anchor: middle; opacity: .25; transition: opacity .4s; }
@@ -482,6 +505,7 @@ const layers = [
     @media (hover: hover) { .hi__list li:hover { padding-left: 18px; } .hi__list:hover li:not(:hover) { color: color-mix(in srgb, var(--fg) 30%, transparent); } }
     @media (max-width: 760px) { .hi__list li { grid-template-columns: 34px 1fr; } .hi__list em { grid-column: 2; } }
 
+    @media (min-width: 901px) { .hi, .tool, .micro, .modes-demo { padding-right: clamp(72px, 9vw, 130px); } }
     /* 14 tool */
     .tool { padding-block: 14vh; }
     .tool__field { display: flex; flex-wrap: wrap; align-items: baseline; gap: 18px; margin: 14px 0 28px; }
@@ -496,20 +520,20 @@ const layers = [
     .tool__word { align-self: center; font-size: clamp(30px, 4vw, 66px); line-height: .92; letter-spacing: -.045em; overflow-wrap: anywhere; }
     .tool__card--0 .tool__word { font-weight: 800; font-variation-settings: "wdth" 75; }
     .tool__card--1 .tool__word { font-weight: 300; letter-spacing: .08em; font-size: clamp(20px, 2.6vw, 40px); text-align: center; }
-    .tool__card--2 .tool__word { font-weight: 600; font-family: var(--mono); letter-spacing: -.06em; }
+    .tool__card--2 .tool__word { font-weight: 600; font-family: var(--mono); letter-spacing: -.06em; font-size: clamp(24px, 3vw, 48px); }
     .tool__hex { opacity: .7; }
     @media (max-width: 760px) { .tool__out { grid-template-columns: 1fr; } }
 
     /* 15 micro */
     .micro { padding-block: 14vh; }
     .micro__switch { display: inline-flex; gap: 4px; padding: 4px; margin: 22px 0; border-radius: 99px; border: 1px solid var(--line); }
-    .micro__switch button { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 99px; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .micro__switch button { border: 0; background: none; color: inherit; cursor: pointer; min-height: 44px; padding: 9px 16px; border-radius: 99px; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
     .micro__switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
     .mi { position: relative; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; padding: 28px; border-radius: 16px; border: 1px dashed var(--line); min-height: 220px; }
     .mi button { font: 600 15px/1 var(--display); padding: 14px 20px; border-radius: 12px; border: 0; cursor: pointer; background: var(--fg); color: var(--bg); }
     .mi__popwrap { position: relative; }
     .mi__pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; display: grid; min-width: 180px; padding: 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 18px 40px -12px rgba(0,0,0,.3); }
-    .mi__pop button { all: unset; cursor: pointer; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .mi__pop button { border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
     .mi__pop button:hover { background: color-mix(in srgb, var(--hl) 60%, transparent); }
     .mi__toasts { position: absolute; right: 18px; bottom: 18px; display: grid; gap: 8px; justify-items: end; }
     .mi__toast { padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.35); }
