@@ -10,5 +10,5 @@ export function letterbox(root, { reduce }) {
   const io = new IntersectionObserver(([e]) => { [a, b].forEach((v) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())); }, { threshold: 0.05 });
   io.observe(root);
   if (reduce) { root.style.setProperty("--open", 1); return; }
-  pinScroll(root, 1.4, (p) => root.style.setProperty("--open", Math.min(1, p * 1.15).toFixed(4)));
+  pinScroll(root, 0.9, (p) => root.style.setProperty("--open", Math.min(1, p * 1.15).toFixed(4)));
 }

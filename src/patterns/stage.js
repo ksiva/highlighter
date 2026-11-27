@@ -5,7 +5,7 @@ import gsap from "gsap";
 
 export function stage(root, { reduce }) {
   if (reduce) return;
-  root.style.setProperty("--len", "1.5");
+  root.style.setProperty("--len", "1");
   const tl = gsap.timeline({ scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.5 } });
   root.querySelectorAll("[data-depth]").forEach((el) => {
     const d = +el.dataset.depth;

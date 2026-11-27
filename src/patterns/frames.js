@@ -65,6 +65,7 @@ export function frameSequence({ base, count, phone = false, ext = "webp", parall
       ? Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight)
       : Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
     const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, (canvas.width - dw) * align, (canvas.height - dh) / 2, dw, dh);
     return i;

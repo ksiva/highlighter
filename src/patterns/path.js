@@ -18,5 +18,5 @@ export function drawPath(root, { reduce }) {
   };
   if (reduce) { set(1); return; }
   set(0);
-  pinScroll(root, 1.8, (p) => set(Math.min(1, p * 1.08)), { scrub: 0.4 });
+  pinScroll(root, 1.1, (p) => set(Math.min(1, p * 1.08)), { scrub: 0.4 });
 }

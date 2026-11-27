@@ -18,7 +18,7 @@ export function keyed(root, { reduce }) {
   addEventListener("resize", paint);
   if (reduce) { p = 0.4; paint(); return; }
 
-  pinScroll(root, 2.6, (progress) => {
+  pinScroll(root, 1.7, (progress) => {
       p = progress; paint();
       // the word behind drifts the other way, so the subject reads as nearer
       back.style.transform = `translate3d(${(p - 0.4) * -14}vw, 0, 0)`;

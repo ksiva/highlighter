@@ -18,14 +18,14 @@ frames() { # name src start dur fps width quality [phone-crop-x]
   local n=$1 s=$2 ss=$3 t=$4 fps=$5 w=$6 qq=$7 cx=${8:-0.5}
   rm -rf "$OUT/$n"; mkdir -p "$OUT/$n/d" "$OUT/$n/m"
   q -ss "$ss" -t "$t" -i "$SRC/$s.mp4" -vf "fps=$fps,scale=$w:-2:flags=lanczos" -c:v libwebp -quality "$qq" -compression_level 6 "$OUT/$n/d/f%03d.webp"
-  q -ss "$ss" -t "$t" -i "$SRC/$s.mp4" -vf "fps=$fps,crop=ih*9/16:ih:(iw-ih*9/16)*$cx:0,scale=720:-2:flags=lanczos" -c:v libwebp -quality "$((qq-4))" -compression_level 6 "$OUT/$n/m/f%03d.webp"
+  q -ss "$ss" -t "$t" -i "$SRC/$s.mp4" -vf "fps=$fps,crop=ih*9/16:ih:(iw-ih*9/16)*$cx:0,scale=1080:-2:flags=lanczos" -c:v libwebp -quality "$((qq-4))" -compression_level 6 "$OUT/$n/m/f%03d.webp"
   echo "$n: $(ls "$OUT/$n/d" | wc -l) frames, d $(du -sh "$OUT/$n/d" | cut -f1), m $(du -sh "$OUT/$n/m" | cut -f1)"
 }
 
 for step in $STEPS; do case $step in
-  film)   frames ink inkyellow 0.5 31 8 1440 66 0.62 ;;          # ink blooms as you scroll
+  film)   frames ink ink7794284 0 8.6 25 1920 80 0.5 ;;   # 4K source scaled down: crisp at any width          # ink blooms as you scroll
   atrani) frames atrani atrani3 0 15.6 12 1440 60 0.55 ;;       # fly into Atrani
-  scrub)  frames mist mist 0.6 5.4 24 1280 70 0.5 ;;            # perfume spray scrubbed by the pointer
+  scrub)  frames mist mist 0.6 5.4 24 1920 76 0.5 ;;            # perfume spray scrubbed by the pointer
   key)
     # Lemon plunging on black: key the black out so the lemon (and its bubbles, half-transparent) can pass in
     # front of type. Same recipe as an AI clip on magenta, only the key colour differs.
