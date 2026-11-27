@@ -4,6 +4,7 @@
 // Markup: <section data-field> <canvas/> <div class="field__ui"><button data-tod="morning|golden|night"/>…</div> </section>
 import * as THREE from "three";
 import gsap from "gsap";
+import { sound } from "./sound.js";
 
 const TOD = {
   morning: { skyTop: "#5d97d8", skyBot: "#dfe9ee", sun: "#fff8e6", base: "#1d4a16", tip: "#a3cf62", light: 1.0, night: 0, sunY: 0.36 },
@@ -13,7 +14,7 @@ const TOD = {
 
 const bladeVert = /* glsl */ `
   attribute vec3 offset; attribute vec2 shape; // shape.x = height scale, shape.y = random
-  uniform float uTime; uniform sampler2D uTrail; uniform float uSize;
+  uniform float uTime; uniform sampler2D uTrail; uniform float uSize; uniform float uWind; uniform float uHeight;
   varying float vH; varying float vR; varying float vTrail; varying vec2 vXZ; varying float vPatch;
   float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
   float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -21,7 +22,7 @@ const bladeVert = /* glsl */ `
   void main(){
     vec3 p = position;
     float h = clamp(p.y, 0.0, 1.0);
-    p.y *= shape.x;
+    p.y *= shape.x * uHeight;
     // turn each blade to a random heading
     float a = shape.y * 6.2831;
     p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
@@ -30,7 +31,7 @@ const bladeVert = /* glsl */ `
     float trail = texture2D(uTrail, uv).r;
     // wind: slow gusts rolling across the field
     float gust = noise(w.xz * 0.12 + vec2(uTime * 0.35, uTime * 0.12));
-    float bend = (0.25 + gust * 0.9) * h * h;
+    float bend = (0.12 + gust * 0.9) * uWind * h * h;
     w.x += bend * 0.55; w.z += bend * 0.2 * sin(uTime * 1.3 + shape.y * 6.0);
     // pressed by the hand: lie down, away from the trail centre
     float press = trail * h * h;
@@ -135,7 +136,7 @@ export function field(root, { reduce }) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, vertexShader: bladeVert, fragmentShader: bladeFrag,
     uniforms: {
-      uTime: { value: 0 }, uTrail: { value: trailTex }, uSize: { value: SIZE },
+      uTime: { value: 0 }, uTrail: { value: trailTex }, uSize: { value: SIZE }, uWind: { value: 1 }, uHeight: { value: 1 },
       uBase: { value: new THREE.Color() }, uTip: { value: new THREE.Color() }, uLight: { value: 1 }, uNight: { value: 0 }, uFog: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
     },
   });
@@ -186,7 +187,10 @@ export function field(root, { reduce }) {
       apply();
     } });
   };
-  buttons.forEach((b) => b.addEventListener("click", () => setTod(b.dataset.tod)));
+  buttons.forEach((b) => b.addEventListener("click", () => { setTod(b.dataset.tod); sound.click(); }));
+  root.querySelectorAll("[data-knob]").forEach((inp) => inp.addEventListener("input", () => {
+    mat.uniforms[inp.dataset.knob === "wind" ? "uWind" : "uHeight"].value = +inp.value;
+  }));
   setTod("golden");
 
   // --- pointer → trail ---

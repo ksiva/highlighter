@@ -1,6 +1,6 @@
 # Highlighter
 
-A working reference of 17 motion patterns for websites that do something, built to lift into client and portfolio
+A working reference of 20 motion patterns for websites that do something, built to lift into client and portfolio
 projects. Every pattern is live on one page, with a card saying when to use it, what it weighs and where its code is.
 
 Stack: Astro 7 · GSAP 3.15 (ScrollTrigger, SplitText) · Lenis · three.js (loaded only near the 3D sections).
@@ -24,6 +24,9 @@ Stack: Astro 7 · GSAP 3.15 (ScrollTrigger, SplitText) · Lenis · three.js (loa
 | 15 | Micro-interactions | `micro.js` + page styles | everywhere, quietly, by frequency |
 | 16 | Modes | `modes.js` | Text / Dark / Mono as a design element |
 | 17 | Scene footer | `footer3d.js` | end on a scene: one real 3D object, a giant word behind |
+| 18 | Velocity grid | `vgrid.js` | grids whose photos bend with scroll speed and fringe on hover (SVG filter) |
+| 19 | Bento expand | `bento.js` | a card morphs into a full sheet in place (View Transitions) |
+| 20 | Micro-sound | `sound.js` | synthesised ticks and clicks, off by default, one switch |
 
 ## Rules the build follows
 - **Pinning is CSS `position: sticky`** inside a tall section (`patterns/pin.js`); ScrollTrigger only reads progress.
@@ -33,6 +36,8 @@ Stack: Astro 7 · GSAP 3.15 (ScrollTrigger, SplitText) · Lenis · three.js (loa
   (`frames.js`). Video only for things that just play (the reel, the letterbox).
 - **Heavy code loads late**: three.js is imported when a 3D section comes within two screens.
 - **Reduced motion** gets one well-chosen still per scene and no pinning; `?motion` in the URL forces full motion for testing.
+- Every card has **Copy snippet**; flagship scenes have live controls (ink swatches, wind and blade height, weight and width axes).
+- No custom cursor here (it fought form fields and native cues); `initMotion({ cursor: false })`. Film sites keep it.
 - Micro-interactions follow emilkowalski/skills: ease-out on enter and exit, named properties, scale from .95, `:active` .97.
 
 ## Media pipeline (`tools/`)

@@ -25,6 +25,8 @@ void main(){
   gl_FragColor = vec4(mix(uA, uB, on), 1.);
 }`;
 
+import gsap from "gsap";
+
 const hex = (s) => s.match(/\w\w/g).map((x) => parseInt(x, 16) / 255);
 
 export function dither(root, { reduce }) {
@@ -40,8 +42,16 @@ export function dither(root, { reduce }) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(p, n);
-  gl.uniform3fv(U("uA"), hex(root.dataset.a || "#0e0e0c"));
-  gl.uniform3fv(U("uB"), hex(root.dataset.b || "#e8ff3a"));
+  const inks = { a: hex(root.dataset.a || "#0e0e0c"), b: hex(root.dataset.b || "#e8ff3a") };
+  root.querySelectorAll("[data-ink]").forEach((btn) => btn.addEventListener("click", () => {
+    const [a, b] = btn.dataset.ink.split(",");
+    root.querySelectorAll("[data-ink]").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+    const from = { a: [...inks.a], b: [...inks.b] }, to = { a: hex(a), b: hex(b) }, k = { t: 0 };
+    gsap.to(k, { t: 1, duration: reduce ? 0 : 0.6, ease: "power2.out", onUpdate: () => {
+      inks.a = from.a.map((v, i) => v + (to.a[i] - v) * k.t); inks.b = from.b.map((v, i) => v + (to.b[i] - v) * k.t);
+      if (reduce) frame();
+    } });
+  }));
   const ptr = { x: .7, y: .5, tx: .7, ty: .5 };
   root.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); ptr.tx = (e.clientX - r.left) / r.width; ptr.ty = 1 - (e.clientY - r.top) / r.height; });
   let on = false; const t0 = performance.now();
@@ -51,6 +61,7 @@ export function dither(root, { reduce }) {
     const w = c.clientWidth * dpr | 0, h = c.clientHeight * dpr | 0;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); }
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
+    gl.uniform3fv(U("uA"), inks.a); gl.uniform3fv(U("uB"), inks.b);
     gl.uniform2f(U("uRes"), w, h);
     gl.uniform1f(U("uTime"), reduce ? 8 : (performance.now() - t0) / 1000);
     gl.uniform2f(U("uPtr"), ptr.x, ptr.y);

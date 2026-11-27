@@ -1,7 +1,7 @@
 ---
 // The reference card beside every pattern: what it is, when to reach for it, what it costs, where the code is.
-interface Props { n: string; name: string; use: string; weight: string; file: string; seen?: string; tone?: "light" | "dark" }
-const { n, name, use, weight, file, seen, tone = "light" } = Astro.props;
+interface Props { n: string; name: string; use: string; weight: string; file: string; seen?: string; tone?: "light" | "dark"; snippet?: string }
+const { n, name, use, weight, file, seen, tone = "light", snippet } = Astro.props;
 ---
 <aside class={`spec spec--${tone}`}>
   <div class="spec__n">{n}</div>
@@ -12,5 +12,8 @@ const { n, name, use, weight, file, seen, tone = "light" } = Astro.props;
     <div><dt>Code</dt><dd><code>{file}</code></dd></div>
     {seen && <div><dt>Seen on</dt><dd>{seen}</dd></div>}
   </dl>
-  <button class="spec__more" type="button" aria-expanded="false">Full spec +</button>
+  <div class="spec__actions">
+    {snippet && <button class="spec__copy" type="button" data-snippet={snippet}>Copy snippet</button>}
+    <button class="spec__more" type="button" aria-expanded="false">Full spec +</button>
+  </div>
 </aside>

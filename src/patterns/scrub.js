@@ -3,6 +3,7 @@
 // Markup: <section data-scrub data-base="media/mist" data-count="130"> <canvas/> <div data-head/> </section>
 import gsap from "gsap";
 import { frameSequence } from "./frames.js";
+import { sound } from "./sound.js";
 
 export function scrub(root, { reduce }) {
   const canvas = root.querySelector("canvas");
@@ -25,6 +26,8 @@ export function scrub(root, { reduce }) {
     const k = reduce ? 1 : 0.14;              // a little inertia makes the hand feel like it has weight
     if (Math.abs(s.t - s.p) < 0.0005) return;
     s.p += (s.t - s.p) * k;
+    const before = Math.round(s.last ?? 0); s.last = s.p * (seq.count - 1);
+    if (Math.round(s.last) !== before) sound.tick();
     paint();
     if (head) head.style.transform = `translateX(${(s.p * 100).toFixed(2)}%)`;
     root.style.setProperty("--p", s.p.toFixed(3));

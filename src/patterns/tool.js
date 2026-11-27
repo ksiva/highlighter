@@ -23,5 +23,11 @@ export function tool(root) {
     });
   };
   input.addEventListener("input", render);
+  const axes = { wght: 800, wdth: 75 };
+  root.querySelectorAll("[data-axis]").forEach((r) => r.addEventListener("input", () => {
+    axes[r.dataset.axis] = +r.value;
+    root.querySelector(`[data-axis-out="${r.dataset.axis}"]`).textContent = r.value;
+    root.querySelector(".tool__card--0 .tool__word").style.fontVariationSettings = `"wght" ${axes.wght}, "wdth" ${axes.wdth}`;
+  }));
   render();
 }
