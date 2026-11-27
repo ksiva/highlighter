@@ -1,0 +1,550 @@
+---
+import "../styles/site.css";
+import Spec from "../components/Spec.astro";
+const B = import.meta.env.BASE_URL;
+const m = (p) => `${B}media/${p}`;
+
+const reel = [
+  { id: "horses", t: "Dust Hour", m: "Horses at sunset · 0:07" },
+  { id: "desert", t: "Low Sun", m: "Desert aerial · 0:08" },
+  { id: "cliffs", t: "White Water", m: "Cliffs from above · 0:07" },
+  { id: "inkred", t: "Bloom", m: "Ink in water · 0:07" },
+];
+const patterns = [
+  ["p01", "Scroll film"], ["p02", "Reel index"], ["p03", "Letterbox"], ["p04", "Keyed subject"], ["p05", "Zoom-through"],
+  ["p06", "Interactive field"], ["p07", "Dither shader"], ["p08", "Cursor scrub"], ["p09", "Sideways reel"],
+  ["p10", "Self-drawing path"], ["p11", "Kinetic type"], ["p12", "Layered stage"], ["p13", "Hover index"],
+  ["p14", "Tool hero"], ["p15", "Micro-interactions"], ["p16", "Modes"], ["p17", "Scene footer"],
+];
+
+// Layered stage: paper ridges from seeded noise, so the build is deterministic.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const ridge = (base, amp, rough) => {
+  const pts = [];
+  let y = base;
+  for (let x = 0; x <= 1600; x += 40) { y += (rnd() - 0.5) * rough; y = base + (y - base) * 0.85; pts.push([x, y - Math.sin(x / 260 + base) * amp]); }
+  return `M0 900 L${pts.map(([x, y]) => `${x} ${y.toFixed(1)}`).join(" L")} L1600 900 Z`;
+};
+const layers = [
+  { d: ridge(420, 60, 70), c: "#f6c7a5", depth: 0.05 },
+  { d: ridge(500, 70, 90), c: "#e98f72", depth: 0.2 },
+  { d: ridge(580, 55, 110), c: "#c5585a", depth: 0.4 },
+  { d: ridge(660, 45, 120), c: "#7d2f4a", depth: 0.65 },
+  { d: ridge(750, 35, 90), c: "#2c1530", depth: 0.95 },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Highlighter: 17 motion patterns for sites that do something</title>
+  <meta name="description" content="A working reference of the motion patterns behind today's most-saved websites: scroll films, keyed subjects, live shaders, interactive scenes. Every pattern with its use, weight and code." />
+  <meta name="theme-color" content="#f3f1ea" />
+  <link rel="icon" href={`${B}favicon.svg`} type="image/svg+xml" />
+  <link rel="preload" as="image" href={m("ink/d/f001.webp")} />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#p01"><b></b>Highlighter</a>
+    <div class="modes" role="group" aria-label="Page modes">
+      <button data-mode="text" aria-pressed="false">Text</button>
+      <button data-mode="dark" aria-pressed="false">Dark</button>
+      <button data-mode="mono" aria-pressed="false">Mono</button>
+    </div>
+  </header>
+  <nav class="rail" aria-label="Patterns">
+    {patterns.map(([id, n]) => <a href={`#${id}`}><i></i>{id.slice(1)}<span>{n}</span></a>)}
+  </nav>
+
+  <main>
+    <!-- 01 · SCROLL FILM (hero) -->
+    <section id="p01" data-pin style="--len:3.2" class="pat pinned hero" data-scrollfilm data-base="media/ink" data-count="248" data-len="3.2">
+      <div class="pin">
+        <div class="hero__film" data-alt="Yellow and black ink bloom into clear water as you scroll"><canvas aria-hidden="true"></canvas></div>
+        <div class="hero__copy" data-at="0,0.3">
+          <p class="mono">A working reference · 17 patterns · 2026</p>
+          <h1 class="hero__word">High<span>lighter</span></h1>
+          <p class="hero__sub">Motion patterns for sites that <mark data-mark>do something</mark>. Scroll: the ink is played by your scrollbar.</p>
+        </div>
+        <p class="hero__beat" data-at="0.34,0.62"><span>Two drops. 248 frames.</span><br /><span>Your scroll is the playhead.</span></p>
+        <p class="hero__beat hero__beat--r" data-at="0.64,0.97"><span>Scroll back up and it</span><br /><mark class="is-pink" data-mark>un-blooms.</mark></p>
+        <div class="hero__meter mono"><span>Frame <b data-frame>001</b> / 248</span><i data-meter></i></div>
+        <div class="pat__spec hero__spec" data-at="0.3,1.2"><Spec n="01" name="Scroll film" use="One continuous move tells the story: a product turning, a pour, a fly-through. The visitor plays it." weight="248 WebP frames · 6.9 MB wide, 4.3 MB phone, loaded coarse to fine" file="patterns/frames.js · scrollfilm.js" seen="motionsites, scrolltide NAÏADE, m0h's serve" /></div>
+      </div>
+    </section>
+
+    <!-- 02 · REEL INDEX -->
+    <section id="p02" class="pat reel" data-alt="Full-screen film reel; hovering a title switches the film">
+      <canvas class="reel__gl" aria-hidden="true"></canvas>
+      {reel.map((r) => <video class="reel__v" src={m(`reel/${r.id}.mp4`)} poster={m(`reel/${r.id}.jpg`)} muted loop playsinline preload="metadata"></video>)}
+      <div class="reel__shade"></div>
+      <div class="reel__list wrap">
+        <p class="mono reel__now">Now showing <b data-now>01</b> / 04</p>
+        <ol>
+          {reel.map((r, i) => <li><button data-reel={i} aria-pressed={i === 0 ? "true" : "false"}><span class="mono">0{i + 1}</span>{r.t}<i></i></button></li>)}
+        </ol>
+      </div>
+      <div class="pat__spec"><Spec tone="dark" n="02" name="Reel index" use="A studio, a director, a collection: several films, one screen. Hover a title to cut to it; it also auto-advances." weight="4 looping H.264 clips, 4–15 MB each, one WebGL wipe shader" file="kit/reelgl.js · inline script" seen="HALATION (Framer), Vesper Row" /></div>
+    </section>
+
+    <!-- 03 · LETTERBOX -->
+    <section id="p03" data-pin style="--len:1.4" class="pat pinned lb" data-letterbox>
+      <div class="pin">
+        <div class="lb__frame" data-alt="A desert film opens from a thin letterbox slit to full screen">
+          <video class="lb__v" src={m("reel/desert.mp4")} muted loop playsinline preload="metadata"></video>
+          <video class="lb__glow" src={m("reel/desert.mp4")} muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <i class="lb__bar lb__bar--t"></i><i class="lb__bar lb__bar--b"></i>
+        <p class="lb__cap mono">2.39 : 1 → full frame</p>
+        <div class="pat__spec pat__spec--tl"><Spec tone="dark" n="03" name="Letterbox reveal" use="Film, fashion, launches: make the image feel projected. The bars open as you scroll; bright areas bleed light." weight="The same clip twice (one blurred for the glow); CSS only" file="patterns/letterbox.js" seen="HALATION, Mira Castellane" /></div>
+      </div>
+    </section>
+
+    <!-- 04 + 05 · KEYED SUBJECT → ZOOM-THROUGH -->
+    <section id="p04" data-pin style="--len:2.6" class="pat pinned keyed" data-keyed data-base="media/lemon" data-count="89">
+      <div class="pin">
+        <div class="keyed__back" aria-hidden="true">ZEST</div>
+        <div class="keyed__subject" data-alt="A lemon plunges through the word ZEST; its bubbles pass over the letters"><canvas aria-hidden="true"></canvas></div>
+        <p class="keyed__front">Shot on black. Matted to alpha.<br />Played by scroll, <mark data-mark>between</mark> two layers of type.</p>
+        <div class="keyed__disc" id="p05"><p class="keyed__through">…and the lemon's colour<br />becomes the next room.</p></div>
+        <div class="pat__spec pat__spec--tl"><Spec n="04 · 05" name="Keyed subject + zoom-through" use="A product, a character, a mascot on the page itself, not boxed in a video. Then a planned exit into the next section." weight="89 RGBA WebP frames, 5.6 MB; matte by tools/matte.py" file="patterns/keyed.js · tools/matte.py" seen="m0h's tennis site (magenta key), SCENEAI footer" /></div>
+      </div>
+    </section>
+
+    <!-- 06 · INTERACTIVE FIELD -->
+    <section id="p06" class="pat field" data-field>
+      <div class="field__gl" data-alt="A meadow at golden hour; the grass parts where your pointer moves"><canvas aria-label="Interactive meadow: move the pointer to touch the grass"></canvas></div>
+      <div class="field__ui">
+        <p class="mono">Touch the grass</p>
+        <div class="field__tod" role="group" aria-label="Time of day">
+          <button data-tod="morning" aria-pressed="false">Morning</button>
+          <button data-tod="golden" aria-pressed="true">Golden</button>
+          <button data-tod="night" aria-pressed="false">Night</button>
+        </div>
+      </div>
+      <div class="pat__spec"><Spec tone="dark" n="06" name="Interactive field" use="When the site itself can be the toy: one interaction, one control, a reason to stay and play." weight="three.js, 70k instanced blades (26k on phones), renders only on screen" file="patterns/field.js" seen="'Touch grass without going outside' (Opus 5.5 one-shot)" /></div>
+    </section>
+
+    <!-- 07 · DITHER SHADER -->
+    <section id="p07" class="pat dither" data-dither data-a="#0e0e0c" data-b="#e8ff3a">
+      <canvas aria-hidden="true"></canvas>
+      <div class="dither__copy wrap">
+        <p class="mono">Live shader · two inks · 8×8 Bayer</p>
+        <h2 class="h-xl"><span>Print,</span><br /><span>not pixels.</span></h2>
+      </div>
+      <div class="pat__spec"><Spec n="07" name="Dither shader" use="A background with texture and a point of view, instead of a gradient. Brand colours only, reacts to the pointer." weight="One fragment shader, ~60 lines, no assets" file="patterns/dither.js" seen="breezeui, astrodither, recent.design picks" /></div>
+    </section>
+
+    <!-- 08 · CURSOR SCRUB -->
+    <section id="p08" class="pat scrub" data-scrub data-base="media/mist" data-count="130">
+      <div class="scrub__film" data-alt="A hand sprays perfume; moving the pointer left to right fires the spray"><canvas aria-hidden="true"></canvas></div>
+      <div class="scrub__copy wrap"><p class="mono">Move across · or drag · or ← →</p><h2 class="h-l">Your hand is<br />the <mark data-mark>playhead</mark>.</h2></div>
+      <div class="scrub__bar"><i data-head></i></div>
+      <div class="pat__spec"><Spec tone="dark" n="08" name="Cursor scrub" use="A product moment worth replaying: a spray, a pour, a turn. Hover-driven on desktop, drag on touch, arrow keys too." weight="130 frames, 5.1 MB wide, 3.2 MB phone" file="patterns/scrub.js" seen="coconut button club (152 head poses follow the cursor)" /></div>
+    </section>
+
+    <!-- 09 · SIDEWAYS REEL -->
+    <section id="p09" data-pin style="--len:3.4" class="pat pinned sw" data-sideways>
+      <div class="pin">
+        <div class="sw__head wrap"><p class="mono">09 · Sideways reel</p><h2 class="h-l">Scroll down,<br />travel <mark data-mark>across</mark>.</h2></div>
+        <div class="sw__track">
+          {reel.concat(reel).map((r, i) => (
+            <article class="sw__card" data-film-src={m(`reel/${r.id}.mp4`)} data-film-title={r.t} data-film-meta={r.m} data-cursor="Play">
+              <div class="sw__media" data-alt={r.m}><img src={m(`reel/${r.id}.jpg`)} alt={r.m} loading="lazy" /></div>
+              <h3><span class="mono">0{(i % 4) + 1}</span>{r.t}</h3>
+            </article>
+          ))}
+        </div>
+        <div class="pat__spec"><Spec n="09" name="Sideways reel" use="A body of work that reads as a sequence: films, rooms, collections. The cards lean with your speed." weight="Posters only until clicked; GSAP containerAnimation" file="patterns/sideways.js" seen="scrolltide SELENE, awwwards portfolios" /></div>
+      </div>
+    </section>
+
+    <!-- 10 · SELF-DRAWING PATH -->
+    <section id="p10" data-pin style="--len:1.8" class="pat pinned path" data-path>
+      <div class="pin">
+        <div class="path__head wrap"><p class="mono">10 · Self-drawing path</p><h2 class="h-l">The route<br /><mark data-mark>draws itself.</mark></h2></div>
+        <svg class="path__svg" viewBox="0 0 1000 560" role="img" aria-label="A route along the Amalfi coast from Positano to Ravello">
+          <path class="sea" d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310 L1000 560 L0 560 Z" />
+          <path class="coast" d="M0 330 C120 300 190 360 290 340 S470 300 560 330 S760 380 860 330 S960 300 1000 310" />
+          <path class="route" d="M70 300 C140 250 200 300 260 300 S360 260 420 280 S520 300 590 290 S660 250 700 270 S760 300 790 250 S820 170 880 150" />
+          <g class="stop" data-at="0" transform="translate(70 300)"><circle r="7" /><text y="-16">Positano</text></g>
+          <g class="stop" data-at="0.27" transform="translate(300 292)"><circle r="7" /><text y="-16">Praiano</text></g>
+          <g class="stop" data-at="0.6" transform="translate(605 287)"><circle r="7" /><text y="-16">Amalfi</text></g>
+          <g class="stop" data-at="0.73" transform="translate(712 278)"><circle r="7" /><text y="30">Atrani</text></g>
+          <g class="stop" data-at="1" transform="translate(880 150)"><circle r="7" /><text y="-16">Ravello</text></g>
+          <g class="tip"><circle r="12" /><circle r="4" /></g>
+        </svg>
+        <div class="pat__spec"><Spec n="10" name="Self-drawing path" use="Routes, timelines, processes, signatures: anything with a line through it. Stops light up as the line arrives." weight="One SVG path, no assets" file="patterns/path.js" seen="scrolltide SELENE, race and travel sites" /></div>
+      </div>
+    </section>
+
+    <!-- 11 · KINETIC TYPE -->
+    <section id="p11" class="pat kt" data-kinetic aria-label="Kinetic type">
+      <div class="kt__row" data-dir="1"><span>SCROLL FASTER · WIDER · BOLDER ·&nbsp;</span><span aria-hidden="true">SCROLL FASTER · WIDER · BOLDER ·&nbsp;</span><span aria-hidden="true">SCROLL FASTER · WIDER · BOLDER ·&nbsp;</span></div>
+      <div class="kt__row kt__row--hl" data-dir="-1"><span>TYPE THAT FEELS YOUR SPEED ·&nbsp;</span><span aria-hidden="true">TYPE THAT FEELS YOUR SPEED ·&nbsp;</span><span aria-hidden="true">TYPE THAT FEELS YOUR SPEED ·&nbsp;</span></div>
+      <div class="kt__row" data-dir="1"><span>VARIABLE WIDTH AXIS ·&nbsp;</span><span aria-hidden="true">VARIABLE WIDTH AXIS ·&nbsp;</span><span aria-hidden="true">VARIABLE WIDTH AXIS ·&nbsp;</span><span aria-hidden="true">VARIABLE WIDTH AXIS ·&nbsp;</span></div>
+      <div class="pat__spec"><Spec n="11" name="Kinetic type" use="Agencies, events, launches: type as the image. Speed of scroll sets speed, lean and width." weight="Text only; one variable font" file="patterns/kinetic.js" seen="Visor (scrolltide), Shopify Editions" /></div>
+    </section>
+
+    <!-- 12 · LAYERED STAGE -->
+    <section id="p12" data-pin style="--len:1.5" class="pat pinned stg" data-stage>
+      <div class="pin">
+        <svg class="st__sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9cf" /><stop offset="1" stop-color="#ffb487" /></linearGradient></defs>
+          <rect width="1600" height="900" fill="url(#sky)" />
+        </svg>
+        <div class="st__sun" aria-hidden="true"></div>
+        {layers.slice(0, 3).map((l) => <svg class="st__layer" data-depth={l.depth} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d={l.d} fill={l.c} /></svg>)}
+        <h2 class="st__title h-xl">Five layers,<br />one scroll.</h2>
+        {layers.slice(3).map((l) => <svg class="st__layer" data-depth={l.depth} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d={l.d} fill={l.c} /></svg>)}
+        <div class="pat__spec"><Spec n="12" name="Layered stage" use="Travel, outdoor, storytelling: a scene that parts as you go. Put the headline between layers to sell the depth." weight="5 SVG paths from seeded noise; no images" file="patterns/stage.js · index.astro" seen="scrolltide SELENE, Firewatch-style parallax" /></div>
+      </div>
+    </section>
+
+    <!-- 13 · HOVER INDEX -->
+    <section id="p13" class="pat hi wrap">
+      <p class="mono">13 · Hover index</p>
+      <ul class="hi__list">
+        {reel.map((r, i) => <li data-preview={m(`reel/${r.id}.mp4`)}><span class="mono">0{i + 1}</span><b>{r.t}</b><em>{r.m}</em></li>)}
+      </ul>
+      <div class="pat__spec pat__spec--inline"><Spec n="13" name="Hover index" use="A long list of work that stays fast and typographic; the film appears only where your pointer is." weight="One shared floating video" file="kit/motion.js · hoverPreviews()" seen="Mira Castellane, director rosters" /></div>
+    </section>
+
+    <!-- 14 · TOOL HERO -->
+    <section id="p14" class="pat tool wrap" data-tool>
+      <p class="mono">14 · The hero is a tool</p>
+      <label class="tool__field"><span class="h-l">Type a name →</span><input type="text" placeholder="Lumen Studio" maxlength="22" autocomplete="off" spellcheck="false" aria-label="A brand name" /></label>
+      <div class="tool__out">
+        {[0, 1, 2].map((k) => <div class={`tool__card tool__card--${k}`}><span class="tool__top"><i class="tool__mark"></i><span class="mono">{["Poster", "Signage", "Product"][k]}</span></span><span class="tool__word"></span><span class="tool__hex mono"></span></div>)}
+      </div>
+      <div class="pat__spec pat__spec--inline"><Spec n="14" name="Tool hero" use="When the visitor's own input is the best demo: a checker, a calculator, a generator in the first screen." weight="Text and CSS; no media" file="patterns/tool.js" seen="displace.agency ('check my store for free')" /></div>
+    </section>
+
+    <!-- 15 · MICRO-INTERACTIONS -->
+    <section id="p15" class="pat micro wrap" data-micro>
+      <p class="mono">15 · Micro-interactions</p>
+      <h2 class="h-l">Same controls.<br />Different <mark data-mark>feel.</mark></h2>
+      <div class="micro__switch" role="group" aria-label="Motion variant">
+        <button data-variant-set="before" aria-pressed="false">Default</button>
+        <button data-variant-set="after" aria-pressed="true">Tuned</button>
+      </div>
+      <div class="mi" data-variant="after">
+        <button class="mi__btn">Press me</button>
+        <div class="mi__popwrap">
+          <button class="mi__trigger" aria-expanded="false" aria-haspopup="menu">Options ▾</button>
+          <div class="mi__pop" role="menu"><button role="menuitem">Duplicate</button><button role="menuitem">Share link</button><button role="menuitem">Archive</button></div>
+        </div>
+        <button class="mi__toast-btn">Show a toast</button>
+        <div class="mi__toasts" aria-live="polite"></div>
+      </div>
+      <table class="mi__rules">
+        <thead><tr><th>Default</th><th>Tuned</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>transition: all 300ms ease-in</code></td><td><code>transform 200ms var(--ease-out)</code></td><td>Name the property; ease-in feels sluggish on entry</td></tr>
+          <tr><td><code>scale(0)</code></td><td><code>scale(.95); opacity: 0</code></td><td>Nothing in the real world appears from nothing</td></tr>
+          <tr><td>No pressed state</td><td><code>:active scale(.97)</code></td><td>The interface should answer the press</td></tr>
+          <tr><td>Popover grows from centre</td><td><code>transform-origin: top left</code></td><td>It should grow from what opened it</td></tr>
+        </tbody>
+      </table>
+      <div class="pat__spec pat__spec--inline"><Spec n="15" name="Micro-interactions" use="Everywhere, quietly. Animate by frequency: never what's used 100 times a day, delight only for rare moments." weight="CSS only" file="patterns/micro.js · index.astro styles" seen="emilkowalski/skills (emil-design-eng)" /></div>
+    </section>
+
+    <!-- 16 · MODES -->
+    <section id="p16" class="pat modes-demo wrap">
+      <p class="mono">16 · Modes</p>
+      <h2 class="h-l">Try the switches<br />at the <mark data-mark>top right.</mark></h2>
+      <p class="lede">Text turns every film and canvas into its written description, like a print proof. Dark and Mono restyle the whole reference. Your choice is remembered on this device.</p>
+      <div class="pat__spec pat__spec--inline"><Spec n="16" name="Modes" use="Portfolios and tools with a point of view; also a free accessibility win (Text mode doubles as a no-media view)." weight="CSS classes on <html>; ~20 lines" file="patterns/modes.js · site.css" seen="harryjatkins.com" /></div>
+    </section>
+  </main>
+
+  <!-- 17 · SCENE FOOTER -->
+  <footer id="p17" class="pat ft" data-footer3d>
+    <div class="ft__word" aria-hidden="true">Highlighter</div>
+    <canvas class="ft__gl" aria-label="A 3D highlighter pen that turns toward your pointer"></canvas>
+    <div class="ft__cols wrap">
+      <div><p class="mono">Built with</p><p>Astro · GSAP · Lenis · three.js</p></div>
+      <div><p class="mono">Footage</p><p>Pexels (free licence): ink, lemon, horses, desert, cliffs, perfume</p></div>
+      <div><p class="mono">Patterns from</p><p>Scrolltide (MIT), m0h's layered method, emilkowalski/skills, recent.design picks</p></div>
+      <div><p class="mono">By</p><p>Siva · concept reference, 2026</p></div>
+    </div>
+    <div class="pat__spec"><Spec tone="dark" n="17" name="Scene footer" use="End on a scene, not a link dump: one real 3D object, a giant word behind it." weight="three.js, ~2k triangles" file="patterns/footer3d.js" seen="SCENEAI footer, m0h's sunset ball" /></div>
+  </footer>
+
+  <script>
+    import { initMotion } from "../kit/motion.js";
+    import { createReel } from "../kit/reelgl.js";
+    import { scrollFilm } from "../patterns/scrollfilm.js";
+    import { keyed } from "../patterns/keyed.js";
+    import { letterbox } from "../patterns/letterbox.js";
+    import { dither } from "../patterns/dither.js";
+    import { scrub } from "../patterns/scrub.js";
+    import { sideways } from "../patterns/sideways.js";
+    import { drawPath } from "../patterns/path.js";
+    import { kinetic } from "../patterns/kinetic.js";
+    import { stage } from "../patterns/stage.js";
+    import { tool } from "../patterns/tool.js";
+    import { micro } from "../patterns/micro.js";
+    import { modes } from "../patterns/modes.js";
+    import { marks, rail } from "../patterns/marks.js";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches && !location.search.includes("motion");
+    const ctx = { reduce };
+    modes();
+    marks();
+    const { lenis } = initMotion({ grain: true });
+    // test hook: window.__hl.go(y) jumps through the smooth scroller, as a real wheel would
+    (window as any).__hl = { ST: ScrollTrigger, lenis, go: (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y)) };
+    const one = (sel, fn) => document.querySelectorAll(sel).forEach((el) => fn(el, ctx));
+    one("[data-scrollfilm]", scrollFilm);
+    // 02 · reel index: titles switch the film with the WebGL wipe; auto-advance with a progress line
+    {
+      const root = document.getElementById("p02");
+      const vids = [...root.querySelectorAll(".reel__v")];
+      const reel = createReel(root.querySelector(".reel__gl"), vids);
+      const btns = [...root.querySelectorAll("[data-reel]")];
+      const now = root.querySelector("[data-now]");
+      let timer;
+      const go = (i) => {
+        reel.show(i);
+        btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+        now.textContent = String(i + 1).padStart(2, "0");
+        clearTimeout(timer); if (!reduce) timer = setTimeout(() => go((i + 1) % vids.length), 6000);
+      };
+      btns.forEach((b, i) => { b.addEventListener("pointerenter", () => go(i)); b.addEventListener("focus", () => go(i)); b.addEventListener("click", () => go(i)); });
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) go(reel.index); else { clearTimeout(timer); vids.forEach((v) => v.pause()); } }).observe(root);
+    }
+    one("[data-letterbox]", letterbox);
+    one("[data-keyed]", keyed);
+    // three.js loads only when a 3D section comes within two screens
+    const later = (sel, load) => document.querySelectorAll(sel).forEach((el) => {
+      const io = new IntersectionObserver(async (es) => { if (!es[0].isIntersecting) return; io.disconnect(); (await load())(el, ctx); }, { rootMargin: "200% 0px" });
+      io.observe(el);
+    });
+    later("[data-field]", async () => (await import("../patterns/field.js")).field);
+    one("[data-dither]", dither);
+    one("[data-scrub]", scrub);
+    one("[data-sideways]", sideways);
+    one("[data-path]", drawPath);
+    one("[data-kinetic]", kinetic);
+    one("[data-stage]", stage);
+    one("[data-tool]", tool);
+    one("[data-micro]", micro);
+    later("[data-footer3d]", async () => (await import("../patterns/footer3d.js")).footer3d);
+    rail();
+    // phones: tap a spec card to see all of it
+    document.querySelectorAll(".spec").forEach((c) => c.addEventListener("click", () => c.classList.toggle("is-open")));
+    // Recalculate every trigger once everything exists (pins add space below them), again when fonts and images
+    // settle, and tell the smooth scroller about the final height.
+    const refresh = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); lenis?.resize(); };
+    requestAnimationFrame(refresh);
+    document.fonts?.ready.then(refresh);
+    if (document.readyState === "complete") setTimeout(refresh, 50); else addEventListener("load", refresh);
+    // …and whenever the page's height changes (late CSS in dev, images, fonts): debounced.
+    let rt = 0, lastH = 0;
+    new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (Math.abs(h - lastH) < 2) return;
+      lastH = h; clearTimeout(rt); rt = window.setTimeout(refresh, 120);
+    }).observe(document.body);
+  </script>
+
+  <style is:global>
+    /* 01 hero */
+    .hero > .pin { background: #f7f7f4; color: var(--ink); }
+    .hero__film, .hero__film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero__copy { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(120px, 18vh, 200px); z-index: 3; }
+    .hero__word { margin: 10px 0 14px; font-size: clamp(64px, 15.5vw, 280px); line-height: .78; letter-spacing: -.065em; font-weight: 800; font-variation-settings: "wdth" 88; }
+    .hero__word span { font-weight: 300; font-style: normal; letter-spacing: -.07em; }
+    .hero__sub { max-width: 34ch; font-size: clamp(17px, 1.5vw, 22px); margin: 0; }
+    .hero__beat { position: absolute; z-index: 3; left: var(--gutter); top: 30vh; margin: 0; font-size: clamp(30px, 4.4vw, 70px); line-height: 1; letter-spacing: -.045em; font-weight: 650; visibility: hidden; }
+    .hero__beat > span { background: color-mix(in srgb, #f7f7f4 88%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .14em; line-height: 1.12; }
+    .hero__spec { right: auto; left: var(--gutter); }
+    .hero__beat--r { left: auto; right: var(--gutter); top: auto; bottom: 26vh; text-align: right; }
+    .hero__meter { position: absolute; z-index: 3; left: var(--gutter); top: 64px; display: flex; gap: 12px; align-items: center; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+    .hero__meter i { width: 120px; height: 2px; background: color-mix(in srgb, var(--ink) 15%, transparent); position: relative; }
+    .hero__meter i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(var(--f, 0)); transition: transform .3s; }
+    @media (max-width: 760px) { .hero__beat { top: 22vh; } .hero__beat--r { bottom: 30vh; } .hero__word { font-size: 25vw; } .hero__copy { bottom: 22vh; } .hero__spec { left: var(--gutter); } }
+
+    /* 02 reel index */
+    .reel { height: 100svh; overflow: hidden; background: #0a0a09; color: #f3f1ea; }
+    .reel__gl, .reel__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .reel__v { opacity: 0; pointer-events: none; }
+    .reel__v.reel-fallback { opacity: 1; }
+    .reel__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62), rgba(0,0,0,.1) 60%), linear-gradient(0deg, rgba(0,0,0,.45), transparent 40%); pointer-events: none; }
+    .reel__list { position: absolute; left: 0; bottom: clamp(28px, 8vh, 80px); z-index: 3; }
+    .reel__now { margin: 0 0 14px; opacity: .75; }
+    .reel__list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .reel__list button { all: unset; cursor: pointer; position: relative; display: flex; align-items: baseline; gap: 14px; font-size: clamp(36px, 6vw, 96px); line-height: 1; letter-spacing: -.05em; font-weight: 650; color: rgba(243,241,234,.32); transition: color .5s var(--ease-out); }
+    .reel__list button .mono { font-size: 11px; letter-spacing: .14em; }
+    .reel__list button[aria-pressed="true"] { color: #f3f1ea; }
+    .reel__list button i { position: absolute; left: 34px; right: 0; bottom: -2px; height: 2px; background: var(--hl); transform: scaleX(0); transform-origin: left; }
+    .reel__list button[aria-pressed="true"] i { animation: reelbar 6s linear forwards; }
+    @keyframes reelbar { to { transform: scaleX(1); } }
+
+    /* 03 letterbox */
+    .lb { --open: 0; }
+    .lb > .pin { background: #000; }
+    .lb__frame, .lb__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .lb__glow { filter: blur(28px) brightness(1.4) saturate(1.3); mix-blend-mode: screen; opacity: .55; transform: scale(1.04); }
+    .lb__bar { position: absolute; left: 0; right: 0; height: calc((50svh - 100vw / 2.39 / 2 * .42) * (1 - var(--open))); background: #000; z-index: 2; }
+    .lb__bar--t { top: 0; } .lb__bar--b { bottom: 0; }
+    .lb__cap { position: absolute; z-index: 3; right: var(--gutter); top: 64px; color: rgba(255,255,255,.7); }
+
+    /* 04/05 keyed */
+    .keyed > .pin { background: var(--bg); }
+    .keyed__back { position: absolute; left: 50%; top: 50%; translate: -50% -52%; font-size: clamp(150px, 34vw, 620px); line-height: .8; font-weight: 800; letter-spacing: -.07em; color: var(--fg); white-space: nowrap; font-variation-settings: "wdth" 80; }
+    .keyed__subject, .keyed__subject canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .keyed__front { position: absolute; z-index: 3; right: var(--gutter); bottom: 12vh; margin: 0; max-width: 24ch; text-align: right; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.3; font-weight: 500; }
+    .keyed__disc { position: absolute; inset: 0; z-index: 10; background: var(--hl); clip-path: circle(0% at 50% 58%); display: grid; place-items: center; }
+    .keyed__through { font-size: clamp(30px, 4.4vw, 70px); line-height: 1; letter-spacing: -.045em; font-weight: 650; text-align: center; color: var(--ink); opacity: 0; transition: opacity .4s; }
+    .keyed.is-through .keyed__through { opacity: 1; }
+    @media (max-width: 760px) { .keyed__front { bottom: 8vh; } }
+
+    /* 06 field */
+    .field { height: 100svh; overflow: hidden; background: #2a2a1e; }
+    .field__gl, .field__gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+    .field__ui { position: absolute; z-index: 3; left: 50%; top: 72px; translate: -50% 0; display: grid; justify-items: center; gap: 10px; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+    .field__ui p { margin: 0; }
+    .field__tod { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.18); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.3); }
+    .field__tod button { all: unset; cursor: pointer; padding: 9px 15px; border-radius: 99px; font: 500 12px/1 var(--display); color: #fff; transition: background .25s var(--ease-out), color .25s, transform .12s var(--ease-out); }
+    .field__tod button:active { transform: scale(.97); }
+    .field__tod button[aria-pressed="true"] { background: #fff; color: #111; }
+    .field.no-gl { background: url(/highlighter/media/reel/horses.jpg) center / cover; }
+
+    /* 07 dither */
+    .dither { height: 100svh; overflow: hidden; background: var(--ink); }
+    .dither canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+    .dither__copy { position: absolute; z-index: 2; left: 0; top: 18vh; }
+    .dither__copy .mono { display: inline-block; background: var(--ink); color: var(--hl); padding: 6px 8px; }
+    .dither__copy h2 span { background: var(--ink); color: var(--hl); padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.05; }
+
+    /* 08 scrub */
+    .scrub { height: 100svh; overflow: hidden; background: #000; color: #f3f1ea; cursor: ew-resize; outline: none; }
+    .scrub__film, .scrub__film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scrub__copy { position: absolute; z-index: 2; left: 0; top: 18vh; }
+    .scrub__copy .mono { color: rgba(255,255,255,.65); }
+    .scrub__bar { position: absolute; z-index: 2; left: var(--gutter); right: var(--gutter); bottom: 28px; height: 1px; background: rgba(255,255,255,.25); }
+    .scrub__bar i { position: absolute; left: 0; top: -5px; width: 100%; height: 11px; }
+    .scrub__bar i::before { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--hl); box-shadow: 0 0 18px var(--hl); }
+    .scrub:focus-visible .scrub__bar { outline: 1px solid var(--hl); outline-offset: 8px; }
+
+    /* 09 sideways */
+    .sw > .pin { display: grid; grid-template-rows: auto 1fr; align-content: center; gap: 4vh; }
+    .sw__head { padding-top: 10vh; }
+    .sw__track { display: flex; gap: 2.4vw; padding-inline: var(--gutter) 40vw; width: max-content; will-change: transform; }
+    .sw__card { width: clamp(260px, 34vw, 560px); }
+    .sw__media { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 6px; background: #111; }
+    .sw__media img { position: absolute; top: 0; left: -10%; width: 120%; max-width: none; height: 100%; object-fit: cover; }
+    .sw__card h3 { display: flex; gap: 12px; align-items: baseline; margin: 12px 0 0; font-size: 22px; letter-spacing: -.03em; font-weight: 600; }
+    .sw.is-static { height: auto; }
+    .sw.is-static > .pin { position: static; height: auto; padding-block: 12vh; }
+    .sw.is-static .sw__track { overflow-x: auto; width: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+    .sw.is-static .sw__card { scroll-snap-align: start; flex: 0 0 78vw; }
+
+    /* 10 path */
+    .path > .pin { display: grid; grid-template-rows: auto 1fr; padding-top: 10vh; background: #eaf2f4; color: #0f2a33; }
+    html.mode-dark .path > .pin { background: #081a20; color: #d9eef2; }
+    .path__svg { width: 100%; height: 100%; max-height: 72svh; align-self: center; }
+    .path .sea { fill: color-mix(in srgb, #0f6f8a 16%, transparent); }
+    .path .coast { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .4; stroke-dasharray: 2 5; }
+    .path .route { fill: none; stroke: #e2481f; stroke-width: 4; stroke-linecap: round; }
+    .path .stop circle { fill: var(--bg); stroke: currentColor; stroke-width: 2; transition: fill .4s, r .4s; }
+    .path .stop text { font: 600 18px var(--display); fill: currentColor; text-anchor: middle; opacity: .25; transition: opacity .4s; }
+    .path .stop.is-on circle { fill: #e2481f; stroke: #e2481f; }
+    .path .stop.is-on text { opacity: 1; }
+    .path .tip circle:first-child { fill: color-mix(in srgb, #e2481f 25%, transparent); }
+    .path .tip circle:last-child { fill: #e2481f; }
+
+    /* 11 kinetic */
+    .kt { padding-block: 16vh; overflow: hidden; display: grid; gap: 1vw; }
+    .kt__row { display: flex; width: max-content; white-space: nowrap; font-size: clamp(56px, 11vw, 200px); line-height: .9; font-weight: 800; letter-spacing: -.05em; will-change: transform; }
+    .kt__row--hl span { background: var(--hl); color: var(--ink); padding: 0 .1em; }
+    .kt .pat__spec { position: relative; inset: auto; margin: 6vh var(--gutter) 0 auto; }
+
+    /* 12 stage */
+        .st__sky, .st__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .st__layer { filter: drop-shadow(0 -6px 14px rgba(80, 20, 40, .18)); transform-origin: 50% 100%; }
+    .st__sun { position: absolute; left: 62%; top: 30%; width: 18vmin; height: 18vmin; border-radius: 50%; background: radial-gradient(circle, #fff6d8 40%, #ffd79a 70%, transparent 72%); box-shadow: 0 0 120px 40px rgba(255, 214, 150, .55); }
+    .st__title { position: absolute; left: var(--gutter); top: 18vh; color: #4b1630; }
+
+    /* 13 hover index */
+    .hi { padding-block: 16vh; }
+    .hi__list { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .hi__list li { display: grid; grid-template-columns: 60px 1fr auto; align-items: baseline; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); transition: padding .5s var(--ease-out), color .3s; }
+    .hi__list b { font-size: clamp(30px, 4.4vw, 68px); letter-spacing: -.045em; font-weight: 650; line-height: 1; }
+    .hi__list em { font-style: normal; color: var(--mute); font-size: 14px; }
+    @media (hover: hover) { .hi__list li:hover { padding-left: 18px; } .hi__list:hover li:not(:hover) { color: color-mix(in srgb, var(--fg) 30%, transparent); } }
+    @media (max-width: 760px) { .hi__list li { grid-template-columns: 34px 1fr; } .hi__list em { grid-column: 2; } }
+
+    /* 14 tool */
+    .tool { padding-block: 14vh; }
+    .tool__field { display: flex; flex-wrap: wrap; align-items: baseline; gap: 18px; margin: 14px 0 28px; }
+    .tool__field input { flex: 1 1 300px; min-width: 0; font: 650 clamp(34px, 5vw, 76px)/1 var(--display); letter-spacing: -.04em; color: var(--fg); background: none; border: 0; border-bottom: 3px solid var(--hl); padding: 4px 0; outline: none; }
+    .tool__field input::placeholder { color: color-mix(in srgb, var(--fg) 30%, transparent); }
+    .tool__out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tool__card { aspect-ratio: 4/3; border-radius: 14px; padding: 22px; display: grid; grid-template-rows: auto 1fr auto; align-items: end; background: var(--bg); color: var(--fg); transition: background .5s var(--ease-out), color .5s; overflow: hidden; }
+    .tool__top { display: flex; justify-content: space-between; align-items: center; opacity: .8; }
+    .tool__mark { width: 26px; height: 26px; border-radius: 50%; background: var(--fg); }
+    .tool__card--1 .tool__mark { border-radius: 4px; transform: rotate(45deg) scale(.8); }
+    .tool__card--2 .tool__mark { border-radius: 2px 14px; }
+    .tool__word { align-self: center; font-size: clamp(30px, 4vw, 66px); line-height: .92; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .tool__card--0 .tool__word { font-weight: 800; font-variation-settings: "wdth" 75; }
+    .tool__card--1 .tool__word { font-weight: 300; letter-spacing: .08em; font-size: clamp(20px, 2.6vw, 40px); text-align: center; }
+    .tool__card--2 .tool__word { font-weight: 600; font-family: var(--mono); letter-spacing: -.06em; }
+    .tool__hex { opacity: .7; }
+    @media (max-width: 760px) { .tool__out { grid-template-columns: 1fr; } }
+
+    /* 15 micro */
+    .micro { padding-block: 14vh; }
+    .micro__switch { display: inline-flex; gap: 4px; padding: 4px; margin: 22px 0; border-radius: 99px; border: 1px solid var(--line); }
+    .micro__switch button { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 99px; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .micro__switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+    .mi { position: relative; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; padding: 28px; border-radius: 16px; border: 1px dashed var(--line); min-height: 220px; }
+    .mi button { font: 600 15px/1 var(--display); padding: 14px 20px; border-radius: 12px; border: 0; cursor: pointer; background: var(--fg); color: var(--bg); }
+    .mi__popwrap { position: relative; }
+    .mi__pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; display: grid; min-width: 180px; padding: 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 18px 40px -12px rgba(0,0,0,.3); }
+    .mi__pop button { all: unset; cursor: pointer; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .mi__pop button:hover { background: color-mix(in srgb, var(--hl) 60%, transparent); }
+    .mi__toasts { position: absolute; right: 18px; bottom: 18px; display: grid; gap: 8px; justify-items: end; }
+    .mi__toast { padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.35); }
+    /* Default: what most AI-built pages ship */
+    .mi[data-variant="before"] button { transition: all .3s ease-in; }
+    .mi[data-variant="before"] .mi__pop { transform-origin: center; transform: scale(0); opacity: 0; transition: all .3s ease-in; }
+    .mi[data-variant="before"] .mi__pop.is-open { transform: scale(1); opacity: 1; }
+    .mi[data-variant="before"] .mi__toast { transform: scale(0); transition: all .3s ease-in; }
+    .mi[data-variant="before"] .mi__toast.is-in { transform: scale(1); }
+    /* Tuned */
+    .mi[data-variant="after"] button { transition: transform .16s var(--ease-out), background .2s; }
+    .mi[data-variant="after"] button:active { transform: scale(.97); }
+    .mi[data-variant="after"] .mi__pop { transform-origin: top left; transform: scale(.95) translateY(-4px); opacity: 0; pointer-events: none; transition: transform .18s var(--ease-out), opacity .18s var(--ease-out); }
+    .mi[data-variant="after"] .mi__pop.is-open { transform: none; opacity: 1; pointer-events: auto; }
+    .mi[data-variant="after"] .mi__toast { transform: translateY(14px) scale(.95); opacity: 0; transition: transform .3s var(--ease-out), opacity .3s var(--ease-out); }
+    .mi[data-variant="after"] .mi__toast.is-in { transform: none; opacity: 1; }
+    .mi[data-variant="after"] .mi__toast.is-out { transform: translateY(14px) scale(.95); opacity: 0; }
+    .mi__pop:not(.is-open) { pointer-events: none; }
+    .mi__rules { width: 100%; margin-top: 28px; border-collapse: collapse; font-size: 14px; }
+    .mi__rules th { text-align: left; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); padding: 10px 12px 10px 0; }
+    .mi__rules td { padding: 12px 12px 12px 0; border-top: 1px solid var(--line); vertical-align: top; }
+    .mi__rules code { font: 400 12.5px/1.4 var(--mono); }
+    @media (max-width: 760px) { .mi__rules { display: block; overflow-x: auto; } }
+
+    /* 16 modes */
+    .modes-demo { padding-block: 14vh; }
+    .modes-demo .lede { margin-top: 22px; }
+
+    /* 17 footer */
+    .ft { position: relative; min-height: 100svh; overflow: hidden; background: var(--ink); color: var(--paper); display: grid; align-content: end; padding-bottom: 32px; }
+    .ft__word { position: absolute; left: 50%; top: 46%; translate: -50% -50%; font-size: clamp(90px, 20vw, 380px); font-weight: 800; letter-spacing: -.07em; line-height: .8; color: var(--hl); white-space: nowrap; font-variation-settings: "wdth" 78; }
+    .ft__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ft__cols { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; font-size: 14px; }
+    .ft__cols p { margin: 0 0 4px; }
+    .ft__cols .mono { color: rgba(243,241,234,.55); }
+    .ft .pat__spec { bottom: auto; top: 80px; }
+    @media (max-width: 760px) { .ft__cols { grid-template-columns: 1fr 1fr; } .ft .pat__spec { margin-top: 70px; } }
+  </style>
+</body>
+</html>

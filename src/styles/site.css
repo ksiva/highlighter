@@ -1,0 +1,142 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "../kit/kit.css";
+
+/* Bricolage Grotesque (OFL), the full variable file: weight 200-800, width 75-100, optical size 12-96. */
+@font-face {
+  font-family: "Bricolage Grotesque Variable"; font-style: normal; font-display: swap;
+  font-weight: 200 800; font-stretch: 75% 100%;
+  src: url("/highlighter/fonts/bricolage.woff2") format("woff2-variations");
+}
+
+/* ---------- tokens ---------- */
+:root {
+  --paper: #f3f1ea;
+  --ink: #0e0e0c;
+  --hl: #e8ff3a;          /* the highlighter: fluorescent yellow */
+  --hl-2: #ff5fa2;        /* a second marker for contrast moments */
+  --mute: #6d6b63;
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --bg: var(--paper); --fg: var(--ink);
+  --display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --kit-fg: var(--fg); --kit-accent: var(--hl); --kit-mono: var(--mono); --kit-display: var(--display);
+  --kit-curtain: var(--ink); --kit-grain: .05;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: light;
+}
+html.mode-dark { --bg: #0d0d0b; --fg: #f1efe6; --mute: #9a988e; --line: color-mix(in srgb, #fff 14%, transparent); color-scheme: dark; }
+html.mode-mono { filter: grayscale(1) contrast(1.05); }
+html.mode-mono { --hl: #fff; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--display); font-size: 17px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background .5s, color .5s;
+}
+img, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+::selection { background: var(--hl); color: var(--ink); }
+
+.mono { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.wrap { padding-inline: var(--gutter); }
+
+/* ---------- the marker: a hand-swiped highlight behind words ---------- */
+mark, .mark {
+  color: inherit; background: none; position: relative; z-index: 0; white-space: nowrap;
+}
+mark::before, .mark::before {
+  content: ""; position: absolute; z-index: -1; left: -.12em; right: -.12em; top: .12em; bottom: .02em;
+  background: var(--hl); border-radius: .18em .5em .22em .4em / .5em .3em .5em .3em;
+  transform: scaleX(var(--swipe, 1)) rotate(-1deg) skewX(-6deg); transform-origin: left center;
+  transition: transform .9s var(--ease-out);
+}
+mark.is-pink::before { background: var(--hl-2); }
+html.js mark[data-mark]:not(.is-on) { --swipe: 0; }
+
+/* ---------- header with the mode switches (pattern 16 lives here) ---------- */
+.top {
+  position: fixed; inset: 0 0 auto; z-index: 600; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px var(--gutter); pointer-events: none; mix-blend-mode: difference; color: #fff;
+}
+.top > * { pointer-events: auto; }
+.brand { font-weight: 700; letter-spacing: -.02em; text-decoration: none; font-size: 18px; }
+.brand b { display: inline-block; width: .55em; height: .55em; margin-right: .35em; background: #fff; border-radius: 2px; transform: rotate(-8deg); }
+.modes { display: flex; gap: 4px; padding: 3px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; }
+.modes button {
+  all: unset; cursor: pointer; padding: 7px 11px; border-radius: 99px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  transition: background .2s var(--ease-out), color .2s, transform .12s var(--ease-out);
+}
+.modes button:active { transform: scale(.97); }
+.modes button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* Text mode: media gives way to its description, like a print proof. */
+html.mode-text canvas, html.mode-text video, html.mode-text img, html.mode-text .media-only { visibility: hidden; }
+html.mode-text [data-alt]::after {
+  content: attr(data-alt); position: absolute; inset: 0; display: grid; place-items: center; padding: 10%; text-align: center;
+  font: 500 13px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg);
+  background: repeating-linear-gradient(45deg, transparent 0 10px, var(--line) 10px 11px); z-index: 5;
+}
+
+/* ---------- index rail ---------- */
+.rail {
+  position: fixed; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 500; display: grid; gap: 6px; justify-items: end;
+  mix-blend-mode: difference; color: #fff; transition: opacity .5s;
+}
+.rail a { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; text-decoration: none; font: 500 10px/1 var(--mono); letter-spacing: .1em; opacity: .45; transition: opacity .3s; }
+.rail a i { width: 14px; height: 1.5px; background: currentColor; transition: width .4s var(--ease-out); }
+.rail a span { opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s var(--ease-out); white-space: nowrap; }
+.rail a.is-active { opacity: 1; }
+.rail a.is-active i { width: 28px; }
+.rail:hover a span, .rail a.is-active span { opacity: 1; transform: none; }
+html.at-top .rail { opacity: 0; pointer-events: none; }
+@media (max-width: 900px) { .rail { display: none; } }
+
+/* ---------- spec card ---------- */
+.spec {
+  width: min(100%, 360px); padding: 18px 18px 16px; border-radius: 14px; font-size: 13.5px; line-height: 1.45;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--line); color: var(--fg);
+  box-shadow: 0px 2px 3px -1px rgba(0,0,0,.08), 0px 1px 0px 0px rgba(25,28,33,.02), 0px 0px 0px 1px rgba(25,28,33,.06), 0 24px 60px -24px rgba(0,0,0,.25);
+}
+.spec--dark { --bg: #0d0d0b; --fg: #f1efe6; --line: rgba(255,255,255,.14); }
+.spec__n { font: 500 11px/1 var(--mono); letter-spacing: .14em; color: color-mix(in srgb, var(--fg) 55%, transparent); }
+.spec__name { margin: 8px 0 12px; font-size: 26px; line-height: 1.05; letter-spacing: -.03em; font-weight: 650; }
+.spec__name mark { white-space: normal; }
+.spec__name mark::before { opacity: .9; }
+.spec--dark .spec__name mark { color: var(--ink); }
+.spec dl { margin: 0; display: grid; gap: 8px; }
+.spec dl div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.spec dt { font: 500 10px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--fg) 55%, transparent); }
+.spec dd { margin: 0; }
+.spec code { font: 400 12px/1.4 var(--mono); }
+
+/* ---------- section shells ---------- */
+.pat { position: relative; }
+.pat__spec { position: absolute; z-index: 20; right: var(--gutter); bottom: var(--gutter); width: min(360px, calc(100vw - 2 * var(--gutter))); }
+.pat__spec .spec { width: 100%; }
+.pat__spec--tl { right: auto; bottom: auto; left: var(--gutter); top: calc(var(--gutter) + 56px); }
+.pat__spec--inline { position: relative; inset: auto; margin-top: 28px; }
+@media (max-width: 760px) {
+  /* Phones: the card stays on the scene, compact (name + when to use); the full card is one tap away. */
+  .pat__spec { left: var(--gutter); right: var(--gutter); bottom: 14px; width: auto; }
+  .pat__spec .spec { padding: 12px 14px; font-size: 13px; }
+  .pat__spec .spec__name { font-size: 20px; margin: 4px 0 8px; }
+  .pat__spec .spec dl div:not(:first-child) { display: none; }
+  .pat__spec .spec.is-open dl div { display: grid; }
+  .pat__spec--inline { margin: 28px 0 0; }
+}
+/* Pinned scenes: tall section, sticky stage (see patterns/pin.js). */
+[data-pin] { height: calc(100svh * (1 + var(--len, 0))); }
+[data-pin] > .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.stage-100 { position: relative; height: 100svh; overflow: hidden; }
+.kicker { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.h-xl { font-size: clamp(44px, 8vw, 132px); line-height: .9; letter-spacing: -.05em; font-weight: 700; margin: 0; }
+.h-l { font-size: clamp(34px, 5vw, 76px); line-height: .95; letter-spacing: -.04em; font-weight: 650; margin: 0; }
+.lede { max-width: 46ch; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--fg) 78%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.force-motion) * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
