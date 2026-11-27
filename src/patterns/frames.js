@@ -51,6 +51,7 @@ export function frameSequence({ base, count, phone = false, ext = "webp", parall
     return null;
   };
 
+  const drawn = new WeakMap();   // canvas -> what it shows now, so an unchanged frame is not redrawn
   const drawTo = (canvas, p, { fit = "cover", align = 0.5 } = {}) => {
     const i = Math.round(Math.min(1, Math.max(0, p)) * (count - 1));
     const img = nearest(i);
@@ -59,8 +60,11 @@ export function frameSequence({ base, count, phone = false, ext = "webp", parall
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); drawn.delete(canvas);
     }
+    const key = img.src + fit + align;
+    if (drawn.get(canvas) === key) return i;
+    drawn.set(canvas, key);
     const s = fit === "cover"
       ? Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight)
       : Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);

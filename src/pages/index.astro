@@ -422,7 +422,7 @@ const layers = [
     marks();
     soundSwitch();
     // the viewfinder cursor belongs to film sites (Vesper Row); a reference page keeps the native pointer
-    const { lenis } = initMotion({ grain: true, cursor: false });
+    const { lenis } = initMotion({ grain: !auto, cursor: false, reduce: calm });   // smooth scroll stays on unless Calm
     // test hook: window.__hl.go(y) jumps through the smooth scroller, as a real wheel would
     (window as any).__hl = { ST: ScrollTrigger, lenis, go: (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y)) };
     const one = (sel, fn) => document.querySelectorAll(sel).forEach((el) => fn(el, ctx));

@@ -16,7 +16,8 @@ import Lenis from "lenis";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // "?motion" in the URL forces full motion (for testing in browsers set to reduce motion).
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !location.search.includes("motion");
+// A page may override this through initMotion({ reduce }) (e.g. its own "Calm" switch).
+let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !location.search.includes("motion");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 function smoothScroll() {
@@ -309,7 +310,8 @@ function filmPlayer() {
   dlg.addEventListener("close", () => v.pause());
 }
 
-export function initMotion({ grain: withGrain = true, cursor: withCursor = true } = {}) {
+export function initMotion({ grain: withGrain = true, cursor: withCursor = true, reduce: reduceOverride }  = {}) {
+  if (typeof reduceOverride === "boolean") reduce = reduceOverride;
   const lenis = smoothScroll();
   const cameIn = pageTransitions();
   splitHeadlines();

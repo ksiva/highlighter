@@ -81,3 +81,9 @@ html.kit-cursor-on .kit-player, html.kit-cursor-on .kit-player * { cursor: auto 
   transition: background .3s, color .3s;
 }
 .kit-back:hover { background: var(--kit-accent, #c9b48a); color: #0b0b0b; border-color: transparent; }
+
+/* Lenis: the browser must not smooth-scroll on top of it, and wheel targets must stay correct. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
