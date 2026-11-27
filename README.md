@@ -23,10 +23,10 @@ Stack: Astro 7 · GSAP 3.15 (ScrollTrigger, SplitText) · Lenis · three.js (loa
 | 14 | Tool hero | `tool.js` | the visitor's own input is the best demo |
 | 15 | Micro-interactions | `micro.js` + page styles | everywhere, quietly, by frequency |
 | 16 | Modes | `modes.js` | Text / Dark / Mono as a design element |
-| 17 | Scene footer | `footer3d.js` | end on a scene: one real 3D object, a giant word behind |
-| 18 | Velocity grid | `vgrid.js` | grids whose photos bend with scroll speed and fringe on hover (SVG filter) |
-| 19 | Bento expand | `bento.js` | a card morphs into a full sheet in place (View Transitions) |
-| 20 | Micro-sound | `sound.js` | synthesised ticks and clicks, off by default, one switch |
+| 17 | Velocity grid | `vgrid.js` | grids whose photos bend with scroll speed and fringe on hover (SVG filter) |
+| 18 | Bento expand | `bento.js` | a card morphs into a full sheet in place (View Transitions) |
+| 19 | Micro-sound | `sound.js` | synthesised ticks and clicks, off by default, one switch |
+| 20 | Scene footer | `footer3d.js` | end on a scene: one real 3D object, a giant word behind |
 
 ## Rules the build follows
 - **Pinning is CSS `position: sticky`** inside a tall section (`patterns/pin.js`); ScrollTrigger only reads progress.

@@ -14,11 +14,11 @@ const patterns = [
   ["p01", "Scroll film"], ["p02", "Reel index"], ["p03", "Letterbox"], ["p04", "Keyed subject"], ["p05", "Zoom-through"],
   ["p06", "Interactive field"], ["p07", "Dither shader"], ["p08", "Cursor scrub"], ["p09", "Sideways reel"],
   ["p10", "Self-drawing path"], ["p11", "Kinetic type"], ["p12", "Layered stage"], ["p13", "Hover index"],
-  ["p14", "Tool hero"], ["p15", "Micro-interactions"], ["p16", "Modes"], ["p18", "Velocity grid"], ["p19", "Bento expand"],
-  ["p20", "Micro-sound"], ["p17", "Scene footer"],
+  ["p14", "Tool hero"], ["p15", "Micro-interactions"], ["p16", "Modes"], ["p17", "Velocity grid"], ["p18", "Bento expand"],
+  ["p19", "Micro-sound"], ["p20", "Scene footer"],
 ];
 // Copy-snippet text per pattern (the smallest code that shows the idea)
-const snips: Record<string, string> = {"01": "const seq = frameSequence({ base: \"media/ink\", count: 248, phone: true });\npinScroll(section, 3.2, (p) => seq.drawTo(canvas, p));", "02": "const reel = createReel(canvas, videos, { halo: 1.6 });\ntitles.forEach((t, i) => t.onpointerenter = () => reel.show(i));", "03": "pinScroll(section, 1.4, (p) => section.style.setProperty(\"--open\", p));\n/* .bar { height: calc((50svh - 100vw / 2.39 / 2) * (1 - var(--open))) } */", "04 · 05": "uv run tools/matte.py frames/ out/ --key ff00ff --body yellow\npinScroll(section, 2.6, (p) => seq.drawTo(canvas, p / .78, { fit: \"contain\" }));", "06": "const { field } = await import(\"./patterns/field.js\");\nfield(section, { reduce }); // 95k instanced blades, a trail texture, 3 skies", "07": "<section data-dither data-a=\"#0e0e0c\" data-b=\"#e8ff3a\"><canvas></canvas></section>\ndither(section, { reduce });", "08": "section.onpointermove = (e) => (target = (e.clientX - r.left) / r.width);\ngsap.ticker.add(() => seq.drawTo(canvas, (p += (target - p) * 0.14)));", "09": "gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: \"none\",\n  scrollTrigger: { trigger: section, start: \"top top\", end: \"bottom bottom\", scrub: 0.6 } });", "10": "path.style.strokeDasharray = `${len} ${len}`;\npinScroll(section, 1.8, (p) => (path.style.strokeDashoffset = len * (1 - p)));", "11": "row.style.transform = `translateX(${x}px) skewX(${-v * 0.35}deg)`;\nrow.style.fontVariationSettings = `\"wdth\" ${100 - Math.abs(v)}`;", "12": "layers.forEach((l) => tl.to(l, { yPercent: l.dataset.depth * 55, scale: 1 + l.dataset.depth * 0.18, ease: \"none\" }, 0));", "13": "<li data-preview=\"media/reel/horses.mp4\">Dust Hour</li>\ninitMotion(); // kit/motion.js: one floating video follows the pointer", "14": "input.oninput = () => cards.forEach((c, k) => {\n  const [bg, fg] = PALETTES[(hash(input.value) + k * 3) % PALETTES.length];\n  c.style.setProperty(\"--bg\", bg); c.style.setProperty(\"--fg\", fg);\n});", "15": ".btn { transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }\n.btn:active { transform: scale(.97); }\n.pop { transform-origin: top left; transform: scale(.95); opacity: 0; }", "16": "<button data-mode=\"text\">Text</button>\nhtml.mode-text [data-alt]::after { content: attr(data-alt); background: var(--bg); }", "17": "const pen = new THREE.Group();   // one real object, because it reacts\npen.rotation.y = t * 0.35 + pointer.x * 1.6;", "18": "img.style.transform = `skewY(${v * 0.08}deg) scale(${1 + Math.abs(v) * 0.002})`;\n/* hover: filter: url(#rgb-split), feOffset dx on the red and blue channels */", "19": "document.startViewTransition(() => card.classList.toggle(\"is-open\"));\n/* card img { view-transition-name: bn-img-1 } only while it moves */", "20": "const o = ctx.createOscillator(), g = ctx.createGain();\ng.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);"};
+const snips: Record<string, string> = {"01": "const seq = frameSequence({ base: \"media/ink\", count: 248, phone: true });\npinScroll(section, 3.2, (p) => seq.drawTo(canvas, p));", "02": "const reel = createReel(canvas, videos, { halo: 1.6 });\ntitles.forEach((t, i) => t.onpointerenter = () => reel.show(i));", "03": "pinScroll(section, 1.4, (p) => section.style.setProperty(\"--open\", p));\n/* .bar { height: calc((50svh - 100vw / 2.39 / 2) * (1 - var(--open))) } */", "04 · 05": "uv run tools/matte.py frames/ out/ --key ff00ff --body yellow\npinScroll(section, 2.6, (p) => seq.drawTo(canvas, p / .78, { fit: \"contain\" }));", "06": "const { field } = await import(\"./patterns/field.js\");\nfield(section, { reduce }); // 95k instanced blades, a trail texture, 3 skies", "07": "<section data-dither data-a=\"#0e0e0c\" data-b=\"#e8ff3a\"><canvas></canvas></section>\ndither(section, { reduce });", "08": "section.onpointermove = (e) => (target = (e.clientX - r.left) / r.width);\ngsap.ticker.add(() => seq.drawTo(canvas, (p += (target - p) * 0.14)));", "09": "gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: \"none\",\n  scrollTrigger: { trigger: section, start: \"top top\", end: \"bottom bottom\", scrub: 0.6 } });", "10": "path.style.strokeDasharray = `${len} ${len}`;\npinScroll(section, 1.8, (p) => (path.style.strokeDashoffset = len * (1 - p)));", "11": "row.style.transform = `translateX(${x}px) skewX(${-v * 0.35}deg)`;\nrow.style.fontVariationSettings = `\"wdth\" ${100 - Math.abs(v)}`;", "12": "layers.forEach((l) => tl.to(l, { yPercent: l.dataset.depth * 55, scale: 1 + l.dataset.depth * 0.18, ease: \"none\" }, 0));", "13": "<li data-preview=\"media/reel/horses.mp4\">Dust Hour</li>\ninitMotion(); // kit/motion.js: one floating video follows the pointer", "14": "input.oninput = () => cards.forEach((c, k) => {\n  const [bg, fg] = PALETTES[(hash(input.value) + k * 3) % PALETTES.length];\n  c.style.setProperty(\"--bg\", bg); c.style.setProperty(\"--fg\", fg);\n});", "15": ".btn { transition: transform 160ms cubic-bezier(.23, 1, .32, 1); }\n.btn:active { transform: scale(.97); }\n.pop { transform-origin: top left; transform: scale(.95); opacity: 0; }", "16": "<button data-mode=\"text\">Text</button>\nhtml.mode-text [data-alt]::after { content: attr(data-alt); background: var(--bg); }", "f": "const pen = new THREE.Group();   // one real object, because it reacts\npen.rotation.y = t * 0.35 + pointer.x * 1.6;", "v": "img.style.transform = `skewY(${v * 0.08}deg) scale(${1 + Math.abs(v) * 0.002})`;\n/* hover: filter: url(#rgb-split), feOffset dx on the red and blue channels */", "b": "document.startViewTransition(() => card.classList.toggle(\"is-open\"));\n/* card img { view-transition-name: bn-img-1 } only while it moves */", "s": "const o = ctx.createOscillator(), g = ctx.createGain();\ng.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);"};
 
 // Layered stage: paper ridges from seeded noise, so the build is deterministic.
 let seed = 7;
@@ -302,7 +302,7 @@ const layers = [
       <div class="pat__spec pat__spec--inline"><Spec snippet={snips["16"]} n="16" name="Modes" use="Portfolios and tools with a point of view; also a free accessibility win (Text mode doubles as a no-media view)." weight="CSS classes on <html>; ~20 lines" file="patterns/modes.js · site.css" seen="harryjatkins.com" /></div>
     </section>
     <!-- 18 · VELOCITY GRID -->
-    <section id="p18" class="pat vg wrap" data-vgrid>
+    <section id="p17" class="pat vg wrap" data-vgrid>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <filter id="rgb-split" color-interpolation-filters="sRGB">
           <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
@@ -313,17 +313,17 @@ const layers = [
           <feBlend in="r2" in2="g" mode="screen" result="rg" /><feBlend in="rg" in2="b2" mode="screen" />
         </filter>
       </svg>
-      <p class="mono">18 · Velocity grid</p>
+      <p class="mono">17 · Velocity grid</p>
       <h2 class="h-l">Scroll hard.<br />The work <mark data-mark>bends.</mark></h2>
       <div class="vg__grid">
         {reel.map((r, i) => <figure class="vg__item" data-alt={r.m}><div class="vg__img"><img src={m(`reel/${r.id}.jpg`)} alt={r.m} loading="lazy" /></div><figcaption><span class="mono">0{i + 1}</span>{r.t}</figcaption></figure>)}
       </div>
-      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["18"]} n="18" name="Velocity grid" use="Agency and portfolio grids: the photography reacts to how you move, and fringes like a lens when you point at it." weight="CSS transforms + one SVG filter; no WebGL" file="patterns/vgrid.js" seen="godly / recent.design agency picks" /></div>
+      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["v"]} n="17" name="Velocity grid" use="Agency and portfolio grids: the photography reacts to how you move, and fringes like a lens when you point at it." weight="CSS transforms + one SVG filter; no WebGL" file="patterns/vgrid.js" seen="godly / recent.design agency picks" /></div>
     </section>
 
     <!-- 19 · BENTO EXPAND -->
-    <section id="p19" class="pat bn wrap" data-bento>
-      <p class="mono">19 · Bento expand</p>
+    <section id="p18" class="pat bn wrap" data-bento>
+      <p class="mono">18 · Bento expand</p>
       <h2 class="h-l">Open a card.<br />No page <mark data-mark>cut.</mark></h2>
       <div class="bn__grid">
         {[
@@ -334,29 +334,32 @@ const layers = [
         ].map((c, i) => (
           <article class={`bn__card bn__card--${i}`} style={`--n:${i + 1}`}>
             <div class="bn__media"><img class="bn__img" src={m(`reel/${c.id}.jpg`)} alt={c.t} loading="lazy" /></div>
-            <div class="bn__meta"><span class="mono">{c.k}</span><h3 class="bn__t">{c.t}</h3></div>
             <div class="bn__stat"><b>{c.stat}</b><span class="mono">{c.sl}</span></div>
-            <div class="bn__more"><p>{c.body}</p><span class="mono bn__x">Close · Esc</span></div>
+            <div class="bn__foot">
+              <div class="bn__meta"><span class="mono">{c.k}</span><h3 class="bn__t">{c.t}</h3></div>
+              <p class="bn__more">{c.body}</p>
+            </div>
+            <span class="mono bn__x" aria-hidden="true">Close · Esc</span>
           </article>
         ))}
       </div>
-      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["19"]} n="19" name="Bento expand" use="Case studies, metrics, product features: open detail in place. The browser morphs the card into the sheet." weight="View Transitions API, ~40 lines; instant fallback" file="patterns/bento.js" seen="SaaS launches, studio work pages" /></div>
+      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["b"]} n="18" name="Bento expand" use="Case studies, metrics, product features: open detail in place. The browser morphs the card into the sheet." weight="View Transitions API, ~40 lines; instant fallback" file="patterns/bento.js" seen="SaaS launches, studio work pages" /></div>
     </section>
 
     <!-- 20 · MICRO-SOUND -->
-    <section id="p20" class="pat snd wrap" data-soundpad>
-      <p class="mono">20 · Micro-sound</p>
+    <section id="p19" class="pat snd wrap" data-soundpad>
+      <p class="mono">19 · Micro-sound</p>
       <h2 class="h-l">Off by default.<br />Felt when <mark data-mark>on.</mark></h2>
       <p class="lede">Turn on <button class="snd__inline" data-sound aria-pressed="false">Sound off</button> then play the pad, scrub the perfume in 08, or switch tabs in 15. Every sound is synthesised in the browser: no files.</p>
       <div class="snd__pad" role="group" aria-label="Sound pad">
         {[["C", 261.63], ["D", 293.66], ["E", 329.63], ["G", 392], ["A", 440], ["C", 523.25], ["D", 587.33]].map(([n, f]) => <button data-note={f}><span>{n}</span></button>)}
       </div>
-      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["20"]} n="20" name="Micro-sound" use="Tools, toys, launches: a tick on a scrub, a click on a toggle. Never autoplay, one mute switch, remembered." weight="Web Audio only, zero assets" file="patterns/sound.js" seen="top interactive picks on recent.design" /></div>
+      <div class="pat__spec pat__spec--inline"><Spec snippet={snips["s"]} n="19" name="Micro-sound" use="Tools, toys, launches: a tick on a scrub, a click on a toggle. Never autoplay, one mute switch, remembered." weight="Web Audio only, zero assets" file="patterns/sound.js" seen="top interactive picks on recent.design" /></div>
     </section>
   </main>
 
   <!-- 17 · SCENE FOOTER -->
-  <footer id="p17" class="pat ft" data-footer3d>
+  <footer id="p20" class="pat ft" data-footer3d>
     <div class="ft__word" aria-hidden="true">Highlighter</div>
     <canvas class="ft__gl" aria-label="A 3D highlighter pen that turns toward your pointer"></canvas>
     <div class="ft__cols wrap">
@@ -365,7 +368,7 @@ const layers = [
       <div><p class="mono">Patterns from</p><p>Scrolltide (MIT), m0h's layered method, emilkowalski/skills, recent.design picks</p></div>
       <div><p class="mono">By</p><p>Siva · concept reference, 2026</p></div>
     </div>
-    <div class="pat__spec"><Spec snippet={snips["17"]} tone="dark" n="17" name="Scene footer" use="End on a scene, not a link dump: one real 3D object, a giant word behind it." weight="three.js, ~2k triangles" file="patterns/footer3d.js" seen="SCENEAI footer, m0h's sunset ball" /></div>
+    <div class="pat__spec"><Spec snippet={snips["f"]} tone="dark" n="20" name="Scene footer" use="End on a scene, not a link dump: one real 3D object, a giant word behind it." weight="three.js, ~2k triangles" file="patterns/footer3d.js" seen="SCENEAI footer, m0h's sunset ball" /></div>
   </footer>
 
   <script>
@@ -607,7 +610,7 @@ const layers = [
     @media (hover: hover) { .hi__list li:hover { padding-left: 18px; } .hi__list:hover li:not(:hover) { color: color-mix(in srgb, var(--fg) 30%, transparent); } }
     @media (max-width: 760px) { .hi__list li { grid-template-columns: 34px 1fr; } .hi__list em { grid-column: 2; } }
 
-    @media (min-width: 901px) { .hi, .tool, .micro, .modes-demo { padding-right: clamp(72px, 9vw, 130px); } }
+    @media (min-width: 901px) { .hi, .tool, .micro, .modes-demo, .vg, .bn, .snd { padding-right: clamp(72px, 9vw, 130px); } }
     /* 14 tool */
     .tool { padding-block: 14vh; }
     .tool__field { display: flex; flex-wrap: wrap; align-items: baseline; gap: 18px; margin: 14px 0 28px; }
@@ -716,26 +719,30 @@ const layers = [
     .bn__card--0 { grid-row: span 2; } .bn__card--3 { grid-column: span 2; }
     .bn__media, .bn__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .bn__card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent 55%); pointer-events: none; }
-    .bn__meta { position: absolute; z-index: 2; left: 18px; bottom: 16px; }
+    .bn__foot { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .bn__stat { padding: 8px 12px; border-radius: 12px; background: rgba(14,14,12,.58); backdrop-filter: blur(6px); }
+    .bn__x { display: none; }
     .bn__t { margin: 4px 0 0; font-size: 26px; letter-spacing: -.03em; }
     .bn__stat { position: absolute; z-index: 2; right: 18px; top: 16px; text-align: right; display: grid; }
     .bn__stat b { font-size: 34px; letter-spacing: -.04em; }
-    .bn__more { display: none; }
+    .bn__more { display: none; margin: 0; }
     .bn__card:focus-visible { outline: 2px solid var(--hl); outline-offset: 3px; }
     .bn__card.is-open { position: fixed; inset: 12px; z-index: 900; border-radius: 22px; cursor: zoom-out; }
-    .bn__card.is-open .bn__meta { left: clamp(20px, 4vw, 56px); bottom: clamp(20px, 6vh, 64px); }
-    .bn__card.is-open .bn__t { font-size: clamp(48px, 8vw, 128px); line-height: .9; }
-    .bn__card.is-open .bn__more { display: grid; position: absolute; z-index: 2; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 6vh, 64px); width: min(420px, 80vw); gap: 14px; font-size: 18px; line-height: 1.45; }
+    .bn__card.is-open::after { background: linear-gradient(0deg, rgba(0,0,0,.82), rgba(0,0,0,.2) 55%, transparent); }
+    .bn__card.is-open .bn__foot { left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 5vh, 56px); gap: 12px; }
+    .bn__card.is-open .bn__t { font-size: clamp(40px, 7vw, 112px); line-height: .92; }
+    .bn__card.is-open .bn__more { display: block; max-width: 46ch; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; }
+    .bn__card.is-open .bn__x { display: inline-flex; position: absolute; z-index: 3; top: 16px; left: 16px; padding: 10px 14px; border-radius: 99px; background: rgba(14,14,12,.6); }
     .bn__card.is-open .bn__stat b { font-size: clamp(48px, 6vw, 90px); }
     .bn.has-open .bn__card:not(.is-open) { opacity: .25; }
     ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
     @media (max-width: 760px) { .bn__grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; } .bn__card--0 { grid-column: span 2; } .vg__grid { grid-template-columns: 1fr; } .vg__item:nth-child(even) { margin-top: 0; } }
     /* 20 sound */
-    .snd { padding-block: 14vh; }
+    .snd { padding-block: 10vh 8vh; }
     .snd__inline { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--hl); color: var(--ink); font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; vertical-align: middle; }
     .snd__inline[aria-pressed="true"] { background: var(--ink); color: var(--hl); }
-    .snd__pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 28px; max-width: 760px; }
-    .snd__pad button { aspect-ratio: 1/1.4; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 4%, var(--bg)); color: inherit; font: 650 22px var(--display); cursor: pointer; display: grid; place-items: end center; padding-bottom: 14px; transition: transform .16s var(--ease-out); }
+    .snd__pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 22px; max-width: 640px; }
+    .snd__pad button { aspect-ratio: 1/1.15; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 4%, var(--bg)); color: inherit; font: 650 22px var(--display); cursor: pointer; display: grid; place-items: end center; padding-bottom: 14px; transition: transform .16s var(--ease-out); }
     .snd__pad button:active { transform: scale(.96); }
     .snd__pad button.is-hit { animation: padhit .6s var(--ease-out); }
     @keyframes padhit { 0% { background: var(--hl); } 100% { background: color-mix(in srgb, var(--fg) 4%, var(--bg)); } }
